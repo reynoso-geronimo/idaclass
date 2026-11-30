@@ -1,6 +1,6 @@
 "use client";
 import { ChevronDown } from "lucide-react";
-import { soluciones1, soluciones2 } from "../../../lib/constants.js";
+import { soluciones1, soluciones2 } from "@/lib/constants.js";
 import { useState } from "react";
 import { useInView } from "react-intersection-observer";
 import Image from "next/image.js";
