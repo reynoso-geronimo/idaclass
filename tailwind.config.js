@@ -66,6 +66,21 @@ module.exports = {
         // sobrescribiendo las CSS vars --evt-* en el wrapper raíz de <LandingEvento>.
         // Los valores fuente viven en globals.css :root.
         // Landing "Sede Oficial IdaClass 2027" (app/sedes-oficiales), colores del mockup.
+        // Home (app/(home)), colores del demo de Facundo Leston (petróleo + celeste).
+        home: {
+          fondo: "#0B2233",
+          piso: "#0E4A63",
+          hondo: "#071826",
+          celeste: "#1FB3E5",
+          "celeste-hondo": "#0A76A3",
+          "celeste-claro": "#8BD8F2",
+          blanco: "#F5F8FB",
+          gris: "#B8C4D6",
+          tinta: "#4A6072",
+          luz: "#ECF3F8",
+          pregunta: "#08688F",
+          verde: "#25D366",
+        },
         so: {
           navy: "#022637",
           cyan: "#12b9ec",
@@ -140,6 +155,21 @@ module.exports = {
         "le-marquee": {
           to: { transform: "translateX(-50%)" },
         },
+        // Home: flotación con descansos arriba y abajo, y fichas que flotan un poco menos.
+        "home-flota": {
+          "0%, 18%": { transform: "translateY(0)" },
+          "50%, 68%": { transform: "translateY(-6px)" },
+          "100%": { transform: "translateY(0)" },
+        },
+        "home-flota-ficha": {
+          "0%, 18%": { translate: "0 0" },
+          "50%, 68%": { translate: "0 -4px" },
+          "100%": { translate: "0 0" },
+        },
+        "home-brillo": {
+          from: { transform: "translateX(-120%)" },
+          to: { transform: "translateX(120%)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -150,6 +180,10 @@ module.exports = {
         "pop-in": "pop-in 0.55s cubic-bezier(0.34,1.56,0.64,1) both",
         "expo-spin": "expo-spin 5s linear infinite",
         "le-marquee": "le-marquee var(--le-marquee-duration, 30s) linear infinite",
+        "home-flota": "home-flota 7s ease-in-out infinite",
+        "home-flota-ficha": "home-flota-ficha 5.5s ease-in-out 1.4s infinite",
+        "home-gira": "spin 160s linear infinite",
+        "home-brillo": "home-brillo 900ms cubic-bezier(0.22,1,0.36,1) 600ms both",
       },
 
     },

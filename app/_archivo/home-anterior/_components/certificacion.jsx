@@ -1,6 +1,6 @@
 import Image from "next/image";
-import CertificacionImg from "../../../public/v2/Certificacion.png";
-import Certificados from "../../../public/v2/certificados.png";
+import CertificacionImg from "@/public/v2/Certificacion.png";
+import Certificados from "@/public/v2/certificados.png";
 
 const Certificacion = () => {
   return (
