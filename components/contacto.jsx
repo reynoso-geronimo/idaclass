@@ -4,8 +4,8 @@ import { usePathname } from "next/navigation";
 
 const Contacto = () => {
   const pathname = decodeURIComponent(usePathname());
-  // "/": el home trae su propia barra de WhatsApp (app/(home)/_components/whatsapp-fijo.jsx).
-  if (pathname === "/" || pathname.includes("v2") || pathname.includes("landingfitnessnegocios") || pathname.includes("masterclass") || pathname.includes("eventos") || pathname.includes("sedes-oficiales")) return null;
+  // "/" y "/personal-trainer": traen su propia barra de WhatsApp (whatsapp-fijo.jsx del home, barra-fija.jsx de la landing).
+  if (pathname === "/" || pathname.startsWith("/personal-trainer") || pathname.includes("v2") || pathname.includes("landingfitnessnegocios") || pathname.includes("masterclass") || pathname.includes("eventos") || pathname.includes("sedes-oficiales")) return null;
   return (
     <Link
       href="https://wa.me/+5491152594355"
