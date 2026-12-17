@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { PROGRAMA_HREF } from "./datos";
+import { INSCRIPCION_HREF } from "./datos";
 import { linkWhatsApp, usePedido } from "./pedido";
 import { BotonHome, IconoWhatsApp } from "./ui";
 
@@ -54,8 +54,8 @@ export default function WhatsAppFijo() {
           <IconoWhatsApp />
           Asesor
         </BotonHome>
-        <BotonHome href={PROGRAMA_HREF} tabIndex={visible ? 0 : -1} className="min-h-[50px] flex-1 px-3 text-[15px]">
-          Quiero recibir el programa
+        <BotonHome href={INSCRIPCION_HREF} tabIndex={visible ? 0 : -1} className="min-h-[50px] flex-1 px-3 text-[15px]">
+          Inscribirme ahora
         </BotonHome>
       </div>
 

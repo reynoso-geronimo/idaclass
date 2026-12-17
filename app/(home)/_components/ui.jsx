@@ -39,6 +39,8 @@ const variantes = {
     "bg-[linear-gradient(180deg,#3BE07A_0%,#25D366_55%,#1EBE5A_100%)] hover:bg-[linear-gradient(180deg,#3BE07A_0%,#25D366_55%,#1EBE5A_100%)] shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_2px_4px_rgb(2_10_18/0.4),0_10px_24px_-10px_rgb(37_211_102/0.55)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_2px_4px_rgb(2_10_18/0.4),0_16px_36px_-10px_rgb(37_211_102/0.8)]",
   "verde-borde":
     "border border-home-verde bg-[rgb(37_211_102/0.08)] text-home-blanco hover:bg-[rgb(37_211_102/0.16)] [&_svg]:text-home-verde",
+  borde:
+    "border border-[rgb(245_248_251/0.25)] bg-[rgb(245_248_251/0.06)] text-home-blanco hover:bg-[rgb(245_248_251/0.12)]",
 };
 
 /** Botón del home sobre el Button de shadcn (asChild: siempre es un link). */

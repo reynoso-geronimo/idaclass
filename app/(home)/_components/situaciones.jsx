@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { PROGRAMA_HREF, SITUACIONES } from "./datos";
+import { INSCRIPCION_HREF, SITUACIONES } from "./datos";
 import Carril from "./carril";
 import { Revelar } from "./movimiento";
 import { usePedido } from "./pedido";
@@ -33,7 +33,7 @@ export default function Situaciones() {
             Seleccioná la opción que corresponda según tu objetivo
           </Revelar>
           <div className="hidden lg:col-span-5 lg:col-start-8 lg:row-start-2 lg:mt-8 lg:flex lg:self-start">
-            <BotonHome href={PROGRAMA_HREF}>Quiero recibir el programa</BotonHome>
+            <BotonHome href={INSCRIPCION_HREF}>Inscribirme ahora</BotonHome>
           </div>
         </div>
 
