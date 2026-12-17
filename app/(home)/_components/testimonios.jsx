@@ -33,7 +33,7 @@ export default function Testimonios() {
               ¡Vos también podés ser un caso de éxito gracias a IdaClass!
             </Revelar>
             <div className="mt-8 hidden lg:flex">
-              <BotonHome href={PROGRAMA_HREF}>Quiero recibir el programa</BotonHome>
+              <BotonHome href={PROGRAMA_HREF}>Inscribirme ahora</BotonHome>
             </div>
           </div>
         </div>

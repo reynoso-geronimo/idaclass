@@ -33,7 +33,7 @@ export default function Situaciones() {
             Seleccioná la opción que corresponda según tu objetivo
           </Revelar>
           <div className="hidden lg:col-span-5 lg:col-start-8 lg:row-start-2 lg:mt-8 lg:flex lg:self-start">
-            <BotonHome href={PROGRAMA_HREF}>Quiero recibir el programa</BotonHome>
+            <BotonHome href={PROGRAMA_HREF}>Inscribirme ahora</BotonHome>
           </div>
         </div>
 

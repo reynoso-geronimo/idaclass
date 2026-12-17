@@ -112,7 +112,7 @@ export default function Recorrido() {
           </Revelar>
           <div className="mt-[22px] flex lg:mt-[26px]">
             <BotonHome href={PROGRAMA_HREF} className="max-lg:w-full">
-              Quiero recibir el programa
+              Inscribirme ahora
             </BotonHome>
           </div>
         </div>

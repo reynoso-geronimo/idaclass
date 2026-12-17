@@ -22,7 +22,7 @@ export default function Preguntas() {
             </Revelar>
             <div className="mt-5 flex flex-col items-start gap-3">
               <BotonWhatsApp puerta="asesor">Hablar con un asesor</BotonWhatsApp>
-              <BotonHome href={PROGRAMA_HREF}>Quiero recibir el programa</BotonHome>
+              <BotonHome href={PROGRAMA_HREF}>Inscribirme ahora</BotonHome>
             </div>
           </div>
         </div>
@@ -33,10 +33,7 @@ export default function Preguntas() {
               <Desplegable value={`p${i}`} titulo={q.p}>
                 {q.lista ? (
                   <p>
-                    <a href="#lista-2027" className="text-home-fondo underline underline-offset-[3px]">
-                      La lista 2027
-                    </a>{" "}
-                    <TextoLista campo="faq" />
+                    La lista 2027 <TextoLista campo="faq" />
                   </p>
                 ) : (
                   <p>{q.r}</p>

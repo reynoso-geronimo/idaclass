@@ -62,7 +62,7 @@ export default function Metodologia() {
             Aprendé con dinámicas reales pensadas para transformar la teoría en criterio, habilidades y práctica profesional.
           </Revelar>
           <div className="mt-8 hidden lg:flex">
-            <BotonHome href={PROGRAMA_HREF}>Quiero recibir el programa</BotonHome>
+            <BotonHome href={PROGRAMA_HREF}>Inscribirme ahora</BotonHome>
           </div>
         </div>
 

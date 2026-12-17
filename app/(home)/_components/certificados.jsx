@@ -49,7 +49,7 @@ export default function Certificados() {
             </ul>
             <div className="mt-8 flex">
               <BotonHome href={PROGRAMA_HREF} className="max-lg:w-full">
-                Quiero recibir el programa
+                Inscribirme ahora
               </BotonHome>
             </div>
           </div>

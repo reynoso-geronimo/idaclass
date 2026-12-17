@@ -47,17 +47,16 @@ export function linkWhatsApp(puerta, situacion) {
 
 /** Botón de WhatsApp. Sin JS sigue siendo un wa.me con la primera línea. */
 export function BotonWhatsApp({ puerta = "asesor", variante = "verde", children, ...props }) {
-  const { situacion, listaAbierta } = usePedido();
-  const p = puerta === "lista" ? (listaAbierta ? "listaDesde" : "listaAntes") : puerta;
+  const { situacion } = usePedido();
   return (
-    <BotonHome variante={variante} href={linkWhatsApp(p, situacion)} target="_blank" rel="noopener" {...props}>
+    <BotonHome variante={variante} href={linkWhatsApp(puerta, situacion)} target="_blank" rel="noopener" {...props}>
       <IconoWhatsApp />
-      {puerta === "lista" && !children ? (listaAbierta ? LISTA_2027.desde.boton : LISTA_2027.antes.boton) : children}
+      {children}
     </BotonHome>
   );
 }
 
-/** Texto que cambia el 15/12 cuando abre la lista 2027 (puerta / faq). */
+/** Texto que cambia el 15/12 cuando abre la lista 2027 (respuesta de la faq). */
 export function TextoLista({ campo }) {
   const { listaAbierta } = usePedido();
   return (listaAbierta ? LISTA_2027.desde : LISTA_2027.antes)[campo];

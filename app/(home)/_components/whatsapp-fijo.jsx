@@ -55,7 +55,7 @@ export default function WhatsAppFijo() {
           Asesor
         </BotonHome>
         <BotonHome href={PROGRAMA_HREF} tabIndex={visible ? 0 : -1} className="min-h-[50px] flex-1 px-3 text-[15px]">
-          Quiero recibir el programa
+          Inscribirme ahora
         </BotonHome>
       </div>
 
