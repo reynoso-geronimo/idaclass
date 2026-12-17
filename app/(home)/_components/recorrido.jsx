@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { MODULOS, PROGRAMA_HREF } from "./datos";
+import { MODULOS, INSCRIPCION_HREF } from "./datos";
 import { Revelar } from "./movimiento";
 import { BotonHome, Disco, Golpe, Trama, bajada, bloque, envoltura, h2 } from "./ui";
 
@@ -111,7 +111,7 @@ export default function Recorrido() {
             </p>
           </Revelar>
           <div className="mt-[22px] flex lg:mt-[26px]">
-            <BotonHome href={PROGRAMA_HREF} className="max-lg:w-full">
+            <BotonHome href={INSCRIPCION_HREF} className="max-lg:w-full">
               Inscribirme ahora
             </BotonHome>
           </div>

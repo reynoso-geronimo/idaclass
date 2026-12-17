@@ -3,16 +3,13 @@
  * Origen: demo de Facundo Leston (idaclass-demo-revision.lestonfacundo.workers.dev, devolución de IdaClass del 27/11/2026).
  * Cambios respecto del demo:
  *  - WhatsApp: el número de asesores de IdaClass (el mismo del botón flotante del sitio), no el de la demo.
- *  - "Inscribirme ahora" lleva al formulario de la landing de Personal Trainer (registro + conversión en GTM),
- *    salvo el de "Todavía lo estás pensando", que va directo a la landing de compra (doc "Mods. Home", 16/12/2026).
+ *  - Todos los "Inscribirme ahora" llevan a la página del curso de Personal Trainer en cursos de formación.
  *  - Sin los recuadros "se completa con el equipo" ni los "a confirmar" (en el demo solo se ven con ?pendientes).
  */
 
 export const WHATSAPP = "5491152594355";
-export const PROGRAMA_HREF = "/v3/Personal-Trainer#form";
+export const INSCRIPCION_HREF = "/cursos-formacion/Personal Trainer";
 export const SEDES_OFICIALES_HREF = "/sedes-oficiales";
-// Landing de compra: por ahora el demo de Facundo; cambiar acá cuando esté subida con la URL de IdaClass.
-export const COMPRA_HREF = "https://idaclass-demo-revision.lestonfacundo.workers.dev/personal-trainer/#programa";
 // Landing del stream de lanzamiento: todavía no existe. Mientras sea null, el botón dice "Próximamente" y no lleva a ningún lado.
 export const STREAM_HREF = null;
 

@@ -6,7 +6,7 @@ import { Accordion, AccordionContent, AccordionItem } from "@/components/ui/acco
 import { badgeVariants } from "@/components/ui/badge";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { cn } from "@/lib/utils";
-import { METODOLOGIA, PRACTICAS, PROGRAMA_HREF } from "./datos";
+import { METODOLOGIA, PRACTICAS, INSCRIPCION_HREF } from "./datos";
 import Carril from "./carril";
 import { Revelar } from "./movimiento";
 import { BotonHome, Disco, Golpe, Trama, bajada, bloque, envoltura, h2 } from "./ui";
@@ -62,7 +62,7 @@ export default function Metodologia() {
             Aprendé con dinámicas reales pensadas para transformar la teoría en criterio, habilidades y práctica profesional.
           </Revelar>
           <div className="mt-8 hidden lg:flex">
-            <BotonHome href={PROGRAMA_HREF}>Inscribirme ahora</BotonHome>
+            <BotonHome href={INSCRIPCION_HREF}>Inscribirme ahora</BotonHome>
           </div>
         </div>
 

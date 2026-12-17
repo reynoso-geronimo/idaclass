@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { COMPRA_HREF, STREAM_HREF } from "./datos";
+import { INSCRIPCION_HREF, STREAM_HREF } from "./datos";
 import { Revelar } from "./movimiento";
 import { BotonWhatsApp } from "./pedido";
 import { BotonHome, Disco, Golpe, bloque, envoltura, h2 } from "./ui";
@@ -11,7 +11,7 @@ const tituloPuerta = "text-[20px] font-medium leading-[1.3] text-home-blanco lg:
 const textoPuerta = "mt-1.5 text-[15px] font-medium leading-[1.55]";
 
 /**
- * 9 · Todavía lo estás pensando? Dos puertas: inscribirse (va a la landing de compra) o hablar con un asesor,
+ * 9 · Todavía lo estás pensando? Dos puertas: inscribirse (va a la página del curso de Personal Trainer) o hablar con un asesor,
  * y el stream de lanzamiento (su landing todavía no existe: "Próximamente" hasta que STREAM_HREF tenga la URL).
  */
 export default function Todavia() {
@@ -36,7 +36,7 @@ export default function Todavia() {
                 <h3 className={tituloPuerta}>Hablar con un asesor</h3>
                 <p className={textoPuerta}>Te responde por WhatsApp y te acompaña con la inscripción.</p>
                 <div className="mt-auto grid gap-2.5 pt-4">
-                  <BotonHome href={COMPRA_HREF} className="w-full">
+                  <BotonHome href={INSCRIPCION_HREF} className="w-full">
                     Inscribirme ahora
                   </BotonHome>
                   <BotonWhatsApp puerta="asesor" variante="verde-borde" className="w-full">

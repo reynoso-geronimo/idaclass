@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { PROGRAMA_HREF } from "./datos";
+import { INSCRIPCION_HREF } from "./datos";
 import { BotonWhatsApp } from "./pedido";
 import { Flota, Inclina, Revelar } from "./movimiento";
 import { VideoLoop } from "./videos";
@@ -27,7 +27,7 @@ export default function Portada() {
             trabajar donde quieras: en los mejores gimnasios o por cuenta propia.
           </p>
           <div id="acciones-portada" className="order-3 mt-6 flex flex-col gap-3 lg:order-4 lg:mt-8 lg:flex-row">
-            <BotonHome href={PROGRAMA_HREF} brillo className="w-full lg:w-auto">
+            <BotonHome href={INSCRIPCION_HREF} brillo className="w-full lg:w-auto">
               Inscribirme ahora
             </BotonHome>
             <BotonWhatsApp puerta="asesor" variante="verde-borde" className="w-full lg:w-auto">

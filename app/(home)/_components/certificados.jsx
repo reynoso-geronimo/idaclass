@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { CERTIFICADOS, PROGRAMA_HREF } from "./datos";
+import { CERTIFICADOS, INSCRIPCION_HREF } from "./datos";
 import { Flota, Inclina, Revelar } from "./movimiento";
 import { BotonHome, Disco, Golpe, IconoTilde, bloque, envoltura, h2 } from "./ui";
 import { cn } from "@/lib/utils";
@@ -48,7 +48,7 @@ export default function Certificados() {
               ))}
             </ul>
             <div className="mt-8 flex">
-              <BotonHome href={PROGRAMA_HREF} className="max-lg:w-full">
+              <BotonHome href={INSCRIPCION_HREF} className="max-lg:w-full">
                 Inscribirme ahora
               </BotonHome>
             </div>
