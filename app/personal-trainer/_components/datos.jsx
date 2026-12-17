@@ -17,7 +17,7 @@ export const MENSAJES = {
 // BLOQUE DE COMPRA. Precios, cuotas e inicio se cambian solo acá (también los usa la pregunta de medios de pago).
 export const COMPRA = {
   etiqueta: "Pre Venta exclusiva 2027",
-  lista: "$ 1.050.000", // precio de lista: va tachado
+  lista: "$ 1.120.000", // precio de lista: va tachado
   descuento: "-25% OFF",
   cuotas: 7,
   cuota: "$120.000",
@@ -239,7 +239,7 @@ export const PREGUNTAS = [
   { p: "¿Qué aval tiene el curso y la certificación?", r: "Certificación IdaClass con autenticación QR." },
   {
     p: "¿Hay beneficios si me anoto ahora?",
-    r: `¡Sí! Tenés un 25% de descuento aplicado a todas las cuotas, además de cuotas fijas sin interés, congelando el valor en ${COMPRA.cuota} mensuales (promoción exclusiva en preventa, ahorrás $210.000). Accedés a clases exclusivas de verano y asegurás tu cupo: una vez que se llenan, se cierra la inscripción.`,
+    r: `¡Sí! Tenés un 25% de descuento aplicado a todas las cuotas, además de cuotas fijas sin interés, congelando el valor en ${COMPRA.cuota} mensuales (promoción exclusiva en preventa, ahorrás $280.000). Accedés a clases exclusivas de verano y asegurás tu cupo: una vez que se llenan, se cierra la inscripción.`,
   },
   {
     p: "¿Cuáles son los medios de pago?",
