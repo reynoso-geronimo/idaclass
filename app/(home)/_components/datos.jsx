@@ -138,7 +138,7 @@ export const METODOLOGIA = [
 
 // Equipo docente: carpeta "FOTOS PROFESIONALES" del Drive (16/12/2026), una subcarpeta por área y
 // "Nombre - Formación" en el nombre de cada foto. Fotos recortadas a 4:5 en public/home-nuevo/docentes.
-// Luisa Ahumada estaba en ÁREA TÉCNICA y va en habilidades blandas (confirmado). Marcelo Ducca vino sin formación.
+// Luisa Ahumada estaba en ÁREA TÉCNICA y va en habilidades blandas (confirmado).
 // Ariel Tejera y Emilio Masabeu, también en la carpeta, no van. Leandro es Sosa (la foto decía Sanchez).
 export const AREAS_DOCENTES = {
   tecnica: "Área técnica",
@@ -151,7 +151,7 @@ export const DOCENTES = [
   { nombre: "Pablo Pascualini", formacion: "Lic. en Educación Física y Vicedirector Depto. Cs. de la Salud y Deporte", area: "tecnica", foto: "/home-nuevo/docentes/pablo-pascualini.webp" },
   { nombre: "Leandro Sosa", formacion: "Prof. Nacional de Educación Física", area: "tecnica", foto: "/home-nuevo/docentes/leandro-sosa.webp" },
   { nombre: "Florencia Scarmano", formacion: "Prof. Nacional de Educación Física", area: "tecnica", foto: "/home-nuevo/docentes/florencia-scarmano.webp" },
-  { nombre: "Marcelo Ducca", formacion: null, area: "tecnica", foto: "/home-nuevo/docentes/marcelo-ducca.webp" },
+  { nombre: "Marcelo Ducca", formacion: "Lic. en Educación Física", area: "tecnica", foto: "/home-nuevo/docentes/marcelo-ducca.webp" },
   { nombre: "Luisa María Ahumada", formacion: "Coach Ontológico Profesional y Máster en PNL", area: "blandas", foto: "/home-nuevo/docentes/luisa-maria-ahumada.webp" },
   { nombre: "Ignacio Avalos", formacion: "Coach Laboral y Líder de Operaciones de IdaClass", area: "blandas", foto: "/home-nuevo/docentes/ignacio-avalos.webp" },
   { nombre: "Hernán Fernández Vila", formacion: "Socio y Director de RG Consulting", area: "negocio", foto: "/home-nuevo/docentes/hernan-fernandez-vila.webp" },
