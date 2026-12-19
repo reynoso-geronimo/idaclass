@@ -156,12 +156,14 @@ export function IconoArea({ nombre, className }) {
   );
 }
 
+/** Mano que señala hacia abajo. */
 export function IconoMano({ className }) {
   return (
     <svg viewBox="0 0 24 24" {...trazo} strokeWidth="1.6" aria-hidden="true" className={className}>
-      <path d="M9 11.5V5.2a1.6 1.6 0 0 1 3.2 0v5.3" />
-      <path d="M12.2 10.2V9a1.6 1.6 0 0 1 3.2 0v1.6" />
-      <path d="M15.4 10.4a1.6 1.6 0 0 1 3.2 0V14a6 6 0 0 1-6 6h-.8a6 6 0 0 1-4.7-2.3l-2.6-3.3a1.6 1.6 0 0 1 2.4-2.1L9 14" />
+      <path d="M8 9.6v10.3a1.6 1.6 0 0 0 3.2 0v-7.4" />
+      <path d="M11.2 14a1.5 1.5 0 0 0 3 0v-2.2" />
+      <path d="M14.2 13.4a1.45 1.45 0 0 0 2.9 0v-2" />
+      <path d="M17.1 12.4a1.4 1.4 0 0 0 2.8 0V8a5 5 0 0 0-5-5h-3.2a5 5 0 0 0-4 2L4.4 9a1.5 1.5 0 0 0 2.4 1.8L8 9.6" />
     </svg>
   );
 }

@@ -51,13 +51,6 @@ export const SITUACIONES = [
   },
 ];
 
-// Lista 2027 (respuesta de "Cuándo empieza?"): el texto cambia solo a las 0 h del martes 15/12, hora argentina.
-export const LISTA_2027 = {
-  apertura: "2026-12-15T00:00:00-03:00",
-  antes: { faq: "se abre el martes 15/12." },
-  desde: { faq: "ya está abierta." },
-};
-
 // Logos de la carpeta "LOGOS PARTNERS" (27/11). w/h = tamaño original; medidaLogo los iguala por superficie.
 const SEDES = [
   ["center-fit", "Center Fit", 185],
@@ -146,6 +139,7 @@ export const METODOLOGIA = [
 // Equipo docente: carpeta "FOTOS PROFESIONALES" del Drive (16/12/2026), una subcarpeta por área y
 // "Nombre - Formación" en el nombre de cada foto. Fotos recortadas a 4:5 en public/home-nuevo/docentes.
 // Luisa Ahumada estaba en ÁREA TÉCNICA y va en habilidades blandas (confirmado). Marcelo Ducca vino sin formación.
+// Ariel Tejera y Emilio Masabeu, también en la carpeta, no van. Leandro es Sosa (la foto decía Sanchez).
 export const AREAS_DOCENTES = {
   tecnica: "Área técnica",
   blandas: "Habilidades blandas",
@@ -153,11 +147,9 @@ export const AREAS_DOCENTES = {
 };
 export const DOCENTES = [
   { nombre: "Julio Anghilante", formacion: "CEO y Fundador de IdaClass, Coach Ontológico", area: "negocio", foto: "/home-nuevo/docentes/julio-anghilante.webp" },
-  { nombre: "Ariel Tejera", formacion: "Magíster en Alto Rendimiento Deportivo", area: "tecnica", foto: "/home-nuevo/docentes/ariel-tejera.webp" },
   { nombre: "Juan Manuel Renda", formacion: "Lic. en Kinesiología y Fisiatría, Magíster en Educación Física", area: "tecnica", foto: "/home-nuevo/docentes/juan-manuel-renda.webp" },
   { nombre: "Pablo Pascualini", formacion: "Lic. en Educación Física y Vicedirector Depto. Cs. de la Salud y Deporte", area: "tecnica", foto: "/home-nuevo/docentes/pablo-pascualini.webp" },
-  { nombre: "Emilio Masabeu", formacion: "Kinesiólogo UBA", area: "tecnica", foto: "/home-nuevo/docentes/emilio-masabeu.webp" },
-  { nombre: "Leandro Sánchez", formacion: "Prof. Nacional de Educación Física", area: "tecnica", foto: "/home-nuevo/docentes/leandro-sanchez.webp" },
+  { nombre: "Leandro Sosa", formacion: "Prof. Nacional de Educación Física", area: "tecnica", foto: "/home-nuevo/docentes/leandro-sosa.webp" },
   { nombre: "Florencia Scarmano", formacion: "Prof. Nacional de Educación Física", area: "tecnica", foto: "/home-nuevo/docentes/florencia-scarmano.webp" },
   { nombre: "Marcelo Ducca", formacion: null, area: "tecnica", foto: "/home-nuevo/docentes/marcelo-ducca.webp" },
   { nombre: "Luisa María Ahumada", formacion: "Coach Ontológico Profesional y Máster en PNL", area: "blandas", foto: "/home-nuevo/docentes/luisa-maria-ahumada.webp" },
@@ -167,10 +159,11 @@ export const DOCENTES = [
 ];
 
 export const MODULOS = [
-  "Entrenamiento para principiantes",
-  "Entrenamiento de la fuerza",
-  "Entrenamiento funcional e híbrido",
-  "Habilidades blandas & negocio",
+  { tipo: "Módulo", titulo: "Entrenamiento para principiantes" },
+  { tipo: "Módulo", titulo: "Entrenamiento de la fuerza" },
+  { tipo: "Módulo", titulo: "Entrenamiento funcional e híbrido" },
+  { tipo: "Módulo", titulo: "Habilidades blandas & negocio" },
+  { tipo: "Anexo", titulo: "Anatomía, fisiología y biomecánica" },
 ];
 
 export const CERTIFICADOS = [
@@ -236,15 +229,19 @@ export const FORMACIONES = [
   },
 ];
 
-// La respuesta de "Cuándo empieza?" depende de la fecha de la lista 2027: la arma preguntas.jsx.
+// `pasos`: lista debajo de la respuesta; `accion` es el botón que nombra, y preguntas.jsx lo convierte en link.
 export const PREGUNTAS = [
   { p: "Cuánto dura?", r: "6 meses." },
   {
     p: "Cómo se cursa?",
-    r: "Online en vivo, con una clase de 2 horas por semana y la grabación de cada clase, o presencial en una sede de la red. La teoría está en el campus: videos, material de lectura y autoevaluaciones.",
+    r: "Contamos con dos modalidades de cursada: Online (con clases en vivo) y Presencial.",
+    pasos: [
+      { para: "Para cursar Online:", accion: "asesor", sigue: "para que te guiemos en el proceso." },
+      { para: "Para cursar Presencial:", accion: "inscribirme", sigue: "y elegí la sede que te quede más cómoda." },
+    ],
   },
-  { p: "Qué necesito para anotarme?", r: "Tener 18 años, o 16 con autorización. Para cursar presencial se pide apto médico." },
-  { p: "Cuándo empieza?", lista: true },
+  { p: "Qué necesito para anotarme?", r: "Tener 18 años, o 16 con autorización. Para reservar tu cupo debes abonar la cuota 1, una vez se cubren los cupos, se cierra la inscripción." },
+  { p: "Cuándo empieza?", r: "Inicia en abril de 2027. La preventa ya está disponible: inscríbete ahora y accede a beneficios exclusivos." },
   {
     p: "Sirve para trabajar?",
     r: "Al terminar tenés tus certificados con código QR y acceso a la bolsa de trabajo y a pasantías en gimnasios. Durante el curso trabajás tu marca personal y habilidades comerciales para trabajar en un gimnasio o por tu cuenta.",

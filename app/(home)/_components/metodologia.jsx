@@ -11,8 +11,11 @@ import Carril from "./carril";
 import { Revelar } from "./movimiento";
 import { BotonHome, Disco, Golpe, Trama, bajada, bloque, envoltura, h2 } from "./ui";
 
-/** Desplegable del home (también lo usa preguntas.jsx): con la primera línea asomando mientras está cerrado. */
-export function Desplegable({ value, titulo, badge, asoma, children, className }) {
+/**
+ * Desplegable del home (también lo usa preguntas.jsx): con la primera línea asomando mientras está cerrado.
+ * Con `numero`, lleva adelante "01 |", como en la landing del stream.
+ */
+export function Desplegable({ value, numero, titulo, badge, asoma, children, className }) {
   return (
     <AccordionItem
       value={value}
@@ -23,11 +26,18 @@ export function Desplegable({ value, titulo, badge, asoma, children, className }
     >
       <AccordionPrimitive.Header className="flex">
         <AccordionPrimitive.Trigger className="group grid min-h-11 flex-1 grid-cols-[minmax(0,1fr)_32px] items-start gap-x-3.5 gap-y-1 rounded-[14px] py-3 pl-[18px] pr-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-home-celeste">
-          <span className="text-[17px] font-medium leading-[1.35] text-home-fondo lg:text-[18px]">
-            {titulo}
-            {badge && (
-              <span className={cn(badgeVariants({ variant: "outline" }), "ml-2.5 -translate-y-0.5 rounded-full border-home-celeste-hondo px-2.5 py-0 text-[12px] font-medium text-home-celeste-hondo")}>{badge}</span>
+          <span className="flex items-center text-[17px] font-medium leading-[1.35] text-home-fondo lg:text-[18px]">
+            {numero && (
+              <span className="mr-3 shrink-0 border-r border-[rgb(11_34_51/0.18)] pr-3 text-[26px] font-bold leading-none tracking-[-0.02em] text-home-celeste-hondo lg:text-[30px]">
+                {String(numero).padStart(2, "0")}
+              </span>
             )}
+            <span>
+              {titulo}
+              {badge && (
+                <span className={cn(badgeVariants({ variant: "outline" }), "ml-2.5 -translate-y-0.5 rounded-full border-home-celeste-hondo px-2.5 py-0 text-[12px] font-medium text-home-celeste-hondo")}>{badge}</span>
+              )}
+            </span>
           </span>
           <span className="col-start-2 row-start-1 grid size-8 place-content-center rounded-full border border-[rgb(11_34_51/0.16)] text-home-fondo transition-[transform,background-color,border-color,color] duration-200 group-data-[state=open]:rotate-180 group-data-[state=open]:border-home-celeste group-data-[state=open]:bg-home-celeste">
             <ChevronDown className="size-4" />
@@ -66,10 +76,10 @@ export default function Metodologia() {
           </div>
         </div>
 
-        <Accordion type="single" collapsible defaultValue="practicas" className="mt-7 grid gap-2.5 lg:col-span-7 lg:mt-0">
+        <Accordion type="single" collapsible defaultValue="practicas" className="mt-7 grid grid-cols-[minmax(0,1fr)] gap-2.5 lg:col-span-7 lg:mt-0">
           {METODOLOGIA.map((m, i) => (
             <Revelar key={m.id} demora={0.24 + i * 0.07}>
-              <Desplegable value={m.id} titulo={m.titulo} badge={m.badge} asoma={m.texto}>
+              <Desplegable value={m.id} numero={i + 1} titulo={m.titulo} badge={m.badge} asoma={m.texto}>
                 <p>{m.texto}</p>
                 {m.conPracticas && (
                   <div className="mt-4">

@@ -6,7 +6,7 @@ import { Revelar } from "./movimiento";
 import { Disco, Golpe, bajada, envoltura, esfumaAbajo, esfumaArriba, fondoNoche, h2 } from "./ui";
 
 /**
- * 5 · Equipo (noche): el bloque de docentes de la landing de compra. Los 12 docentes en una fila deslizable
+ * 5 · Equipo (noche): el bloque de docentes de la landing de compra. Los docentes en una fila deslizable
  * (4 a la vista en compu), cada uno con su foto, nombre, formación y área.
  */
 export default function Equipo() {

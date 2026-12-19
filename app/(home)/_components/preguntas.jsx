@@ -2,8 +2,16 @@ import { Accordion } from "@/components/ui/accordion";
 import { PREGUNTAS, INSCRIPCION_HREF } from "./datos";
 import { Desplegable } from "./metodologia";
 import { Revelar } from "./movimiento";
-import { BotonWhatsApp, TextoLista } from "./pedido";
+import { BotonWhatsApp, EnlaceWhatsApp } from "./pedido";
 import { BotonHome, Disco, Golpe, bloque, envoltura, h2 } from "./ui";
+
+const enlace = "font-bold text-home-pregunta underline underline-offset-[3px]";
+
+/** Los botones que nombran las respuestas, como link al mismo lugar. */
+const ACCIONES = {
+  asesor: <EnlaceWhatsApp puerta="asesor" className={enlace}>“Hablar con un asesor”</EnlaceWhatsApp>,
+  inscribirme: <a href={INSCRIPCION_HREF} className={enlace}>“Inscribirme ahora”</a>,
+};
 
 /** 11 · Preguntas frecuentes y el cierre con el asesor. */
 export default function Preguntas() {
@@ -31,12 +39,15 @@ export default function Preguntas() {
           {PREGUNTAS.map((q, i) => (
             <Revelar key={q.p} demora={0.08 + Math.min(i, 3) * 0.04}>
               <Desplegable value={`p${i}`} titulo={q.p}>
-                {q.lista ? (
-                  <p>
-                    La lista 2027 <TextoLista campo="faq" />
-                  </p>
-                ) : (
-                  <p>{q.r}</p>
+                <p>{q.r}</p>
+                {q.pasos && (
+                  <ul className="mt-3 grid list-disc gap-2 pl-5">
+                    {q.pasos.map((x) => (
+                      <li key={x.accion}>
+                        <strong className="text-home-fondo">{x.para}</strong> Hacé clic en {ACCIONES[x.accion]} {x.sigue}
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </Desplegable>
             </Revelar>

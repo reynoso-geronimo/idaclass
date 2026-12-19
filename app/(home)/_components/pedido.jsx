@@ -1,28 +1,25 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { CON_SITUACION, LISTA_2027, PUERTAS, SITUACIONES, WHATSAPP } from "./datos";
+import { CON_SITUACION, PUERTAS, SITUACIONES, WHATSAPP } from "./datos";
 import { BotonHome, IconoWhatsApp } from "./ui";
 
 /**
  * El "pedido" del home: la situación que la persona eligió en el bloque 3 viaja en los mensajes de WhatsApp
  * al asesor ("Me identifico con: …"). Se guarda en sessionStorage, como en el demo.
- * También resuelve si la lista 2027 ya abrió, para los textos que cambian con la fecha.
  */
 
-const PedidoContext = createContext({ situacion: null, elegir: () => {}, listaAbierta: false });
+const PedidoContext = createContext({ situacion: null, elegir: () => {} });
 const CLAVE = "ida-pedido";
 
 export function PedidoProvider({ children }) {
   const [situacion, setSituacion] = useState(null);
-  const [listaAbierta, setListaAbierta] = useState(false);
 
   useEffect(() => {
     try {
       const guardada = JSON.parse(sessionStorage.getItem(CLAVE) || "{}").sit;
       if (SITUACIONES.some((s) => s.id === guardada)) setSituacion(guardada);
     } catch {}
-    setListaAbierta(Date.now() >= new Date(LISTA_2027.apertura).getTime());
   }, []);
 
   const elegir = (id) => {
@@ -33,7 +30,7 @@ export function PedidoProvider({ children }) {
     } catch {}
   };
 
-  return <PedidoContext.Provider value={{ situacion, elegir, listaAbierta }}>{children}</PedidoContext.Provider>;
+  return <PedidoContext.Provider value={{ situacion, elegir }}>{children}</PedidoContext.Provider>;
 }
 
 export const usePedido = () => useContext(PedidoContext);
@@ -56,8 +53,12 @@ export function BotonWhatsApp({ puerta = "asesor", variante = "verde", children,
   );
 }
 
-/** Texto que cambia el 15/12 cuando abre la lista 2027 (respuesta de la faq). */
-export function TextoLista({ campo }) {
-  const { listaAbierta } = usePedido();
-  return (listaAbierta ? LISTA_2027.desde : LISTA_2027.antes)[campo];
+/** El mismo link de WhatsApp, pero en medio de un texto. */
+export function EnlaceWhatsApp({ puerta = "asesor", children, ...props }) {
+  const { situacion } = usePedido();
+  return (
+    <a href={linkWhatsApp(puerta, situacion)} target="_blank" rel="noopener" {...props}>
+      {children}
+    </a>
+  );
 }

@@ -28,8 +28,11 @@ export default function Situaciones() {
           <Revelar as="p" demora={0.16} className={cn(bajada, "lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:mt-0 lg:pt-3")}>
             Sabemos exactamente qué te trae por acá y qué necesitás para dar el gran salto profesional.
           </Revelar>
-          <Revelar as="p" demora={0.2} className="mt-3.5 flex items-center gap-2 text-[14px] font-medium leading-[1.4] text-home-fondo lg:col-span-7 lg:row-start-3 lg:mt-[18px]">
-            <IconoMano className="size-[22px] shrink-0 text-home-celeste-hondo" />
+          <Revelar as="p" demora={0.2} className="mt-5 flex items-center gap-2.5 text-[15px] font-bold leading-[1.4] text-home-fondo lg:col-span-7 lg:row-start-3 lg:mt-6 lg:text-[16px]">
+            {/* La mano apunta hacia abajo, a las tarjetas, y se mueve hasta que se elige una. */}
+            <span className="grid size-12 shrink-0 place-content-center rounded-full bg-home-celeste text-home-fondo shadow-[0_8px_20px_-8px_rgb(31_179_229/0.9)]">
+              <IconoMano className={cn("size-7", !situacion && "motion-safe:animate-home-senala")} />
+            </span>
             Seleccioná la opción que corresponda según tu objetivo
           </Revelar>
           <div className="hidden lg:col-span-5 lg:col-start-8 lg:row-start-2 lg:mt-8 lg:flex lg:self-start">
@@ -47,7 +50,7 @@ export default function Situaciones() {
                     <div
                       className={cn(
                         tarjetaClara,
-                        "group relative flex h-full flex-col p-2 transition-[border-color,box-shadow,translate] duration-200 lg:hover:-translate-y-1",
+                        "group relative flex h-full flex-col p-2 transition-[border-color,box-shadow,translate] duration-200 hover:border-home-celeste lg:hover:-translate-y-1",
                         elegida && "border-home-celeste shadow-[0_0_0_3px_rgb(31_179_229/0.25),0_16px_36px_-14px_rgb(14_74_99/0.38)]"
                       )}
                     >
@@ -59,14 +62,23 @@ export default function Situaciones() {
                           sizes="(min-width: 1024px) 400px, 300px"
                           className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                         />
+                        {/* Se lee como un botón: casilla vacía + "Elegir"; elegida, celeste con el tilde. */}
                         <span
                           aria-hidden="true"
                           className={cn(
-                            "absolute right-3 top-3 grid size-7 place-content-center rounded-full border-2 transition",
-                            elegida ? "border-home-celeste bg-home-celeste text-home-fondo" : "border-white bg-white/80 text-transparent"
+                            "absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 text-[14px] font-bold leading-none text-home-fondo shadow-[0_8px_20px_-6px_rgb(2_10_18/0.6)] transition-colors duration-200",
+                            elegida ? "bg-home-celeste" : "bg-white group-hover:bg-home-celeste"
                           )}
                         >
-                          <IconoTilde className="size-4" />
+                          <span
+                            className={cn(
+                              "grid size-6 place-content-center rounded-full border-2 transition-colors duration-200",
+                              elegida ? "border-home-fondo bg-home-fondo text-white" : "border-home-celeste-hondo text-transparent group-hover:border-home-fondo"
+                            )}
+                          >
+                            <IconoTilde className="size-3.5" />
+                          </span>
+                          {elegida ? "Elegida" : "Elegir"}
                         </span>
                       </div>
                       <div className="flex flex-1 flex-col px-3 pb-3 pt-4">

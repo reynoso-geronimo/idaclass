@@ -51,9 +51,9 @@ export default function Sedes() {
           <p className="justify-self-end lg:col-span-2">
             <Link
               href={SEDES_OFICIALES_HREF}
-              className="inline-flex min-h-11 items-center text-[15px] font-medium underline decoration-1 underline-offset-4 hover:text-home-celeste-hondo lg:text-[16px]"
+              className="inline-flex min-h-11 items-center text-right text-[15px] font-medium leading-[1.4] underline decoration-1 underline-offset-4 [text-wrap:balance] hover:text-home-celeste-hondo"
             >
-              Tengo un gimnasio
+              Tengo un gimnasio y quiero ser sede de IdaClass
             </Link>
           </p>
         </Revelar>
