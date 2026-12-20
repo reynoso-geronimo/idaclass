@@ -115,10 +115,11 @@ export const APRENDER = [
   "Adquirir experiencia y seguridad a través de la práctica con alumnos reales",
 ];
 
-// PROGRAMA DE ESTUDIO: 3 módulos y los anexos. items = un renglón por ítem; anexos = "Anexo N: título" (+ texto si hay).
+// PROGRAMA DE ESTUDIO, igual que el recorrido del home: 4 módulos sin número y el anexo.
+// items = un renglón por ítem; texto = un párrafo; sin ninguno de los dos, la etapa no se despliega.
 export const PROGRAMA = [
   {
-    rotulo: "Módulo 1",
+    rotulo: "Módulo",
     titulo: "Entrenamiento para principiantes",
     items: [
       "Introducción a la anatomía humana y su importancia.",
@@ -132,7 +133,7 @@ export const PROGRAMA = [
     ],
   },
   {
-    rotulo: "Módulo 2",
+    rotulo: "Módulo",
     titulo: "Entrenamiento de la fuerza",
     items: [
       "Principios y leyes del entrenamiento: conceptos y ejemplos.",
@@ -147,7 +148,7 @@ export const PROGRAMA = [
     ],
   },
   {
-    rotulo: "Módulo 3",
+    rotulo: "Módulo",
     titulo: "Entrenamiento funcional e híbrido",
     items: [
       "Historia y diferencias del entrenamiento funcional.",
@@ -158,16 +159,11 @@ export const PROGRAMA = [
     ],
   },
   {
-    rotulo: "Anexos",
-    titulo: "Habilidades blandas & negocio · Anatomía, Fisiología y Biomecánica",
-    anexos: [
-      {
-        titulo: "Anexo 1: Habilidades blandas & negocio",
-        texto: "Comunicación asertiva, habilidades digitales, marca personal, experiencia de usuario, retención, manejo de cartera de clientes y fidelización.",
-      },
-      { titulo: "Anexo 2: Anatomía, Fisiología y Biomecánica" },
-    ],
+    rotulo: "Módulo",
+    titulo: "Habilidades blandas & negocio",
+    texto: "Comunicación asertiva, habilidades digitales, marca personal, experiencia de usuario, retención, manejo de cartera de clientes y fidelización.",
   },
+  { rotulo: "Anexo", titulo: "Anatomía, fisiología y biomecánica" },
 ];
 
 export const CURSAR = [
@@ -194,25 +190,7 @@ export const CERTIFICADOS = [
   "Otros beneficios: acceso a webinars con expertos, material interactivo y autoevaluaciones, y acceso a comunidad exclusiva.",
 ];
 
-/**
- * Equipo docente: fotos de la carpeta de Drive que mandó Operaciones (16/12/2026), una subcarpeta por área.
- * Nombre y formación salen del nombre de cada archivo; Marcelo Ducca vino sin formación.
- * pos = object-position del recorte 4:5 (las fotos vienen en distintas proporciones).
- */
-export const DOCENTES = [
-  { foto: "ariel-tejera.webp", nombre: "Ariel Tejera", formacion: "Magíster en Alto Rendimiento Deportivo", area: "Área técnica" },
-  { foto: "juan-manuel-renda.webp", nombre: "Juan Manuel Renda", formacion: "Lic. en Kinesiología y Fisiatría, Magíster en Educación Física", area: "Área técnica" },
-  { foto: "pablo-pascualini.webp", nombre: "Pablo Pascualini", formacion: "Lic. en Educación Física y Vicedirector del Depto. de Cs. de la Salud y Deporte", area: "Área técnica" },
-  { foto: "emilio-masabeu.webp", nombre: "Emilio Masabeu", formacion: "Kinesiólogo UBA", area: "Área técnica" },
-  { foto: "luisa-maria-ahumada.webp", nombre: "Luisa María Ahumada", formacion: "Coach Ontológico Profesional y Máster en PNL", area: "Área técnica" },
-  { foto: "leandro-sanchez.webp", nombre: "Leandro Sanchez", formacion: "Prof. Nacional de Educación Física", area: "Área técnica" },
-  { foto: "florencia-scarmano.webp", nombre: "Florencia Scarmano", formacion: "Prof. Nacional de Educación Física", area: "Área técnica" },
-  { foto: "marcelo-ducca.webp", nombre: "Marcelo Ducca", formacion: "", area: "Área técnica" },
-  { foto: "ignacio-avalos.webp", nombre: "Ignacio Avalos", formacion: "Coach Laboral y Líder de Operaciones de IdaClass", area: "Área de habilidades blandas" },
-  { foto: "julio-anghilante.png", nombre: "Julio Anghilante", formacion: "CEO y Fundador de IdaClass, Coach Ontológico", area: "Área de negocio" },
-  { foto: "ruben-gonzales.jpeg", nombre: "Ruben Gonzales", formacion: "Adm. de Empresas y fundador de RG Consulting", area: "Área de negocio" },
-  { foto: "hernan-fernandez-vila.jpeg", nombre: "Hernán Fernandez Vila", formacion: "Socio y Director de RG Consulting", area: "Área de negocio" },
-];
+// El equipo docente es el mismo del home: DOCENTES y AREAS_DOCENTES de app/(home)/_components/datos.jsx.
 
 // Preguntas frecuentes (doc del 17/12). r puede ser un texto o JSX.
 export const PREGUNTAS = [

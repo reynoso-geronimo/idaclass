@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import Carril from "@/app/(home)/_components/carril";
-import { GOOGLE, RESENAS } from "@/app/(home)/_components/datos";
+import { AREAS_DOCENTES, DOCENTES, GOOGLE, RESENAS } from "@/app/(home)/_components/datos";
 import { Desplegable } from "@/app/(home)/_components/metodologia";
 import { Flota, Inclina, Revelar } from "@/app/(home)/_components/movimiento";
 import {
@@ -24,7 +24,7 @@ import {
   tarjetaHover,
 } from "@/app/(home)/_components/ui";
 import BloqueCompra, { BotonAsesor, BotonIrCompra } from "./compra";
-import { APRENDER, CERTIFICADOS, CIFRAS, CURSAR, DOCENTES, PREGUNTAS } from "./datos";
+import { APRENDER, CERTIFICADOS, CIFRAS, CURSAR, PREGUNTAS } from "./datos";
 
 /** Las secciones de la landing que no necesitan estado propio. El orden lo arma page.jsx. */
 
@@ -307,7 +307,7 @@ export function Testimonios() {
   );
 }
 
-/** 9 · Nuestro equipo docente: foto, nombre, formación y área de cada uno. */
+/** 9 · Nuestro equipo docente: foto, nombre, formación y área de cada uno (los mismos docentes del home). */
 export function EquipoDocente() {
   return (
     <section id="equipo" className={cn("relative overflow-x-clip", bloque)}>
@@ -324,14 +324,14 @@ export function EquipoDocente() {
         <div className="mt-8">
           <Carril etiqueta="Docente" className="lg:grid-cols-4 lg:gap-6">
             {DOCENTES.map((d, i) => (
-              <li key={d.nombre} className="w-[min(256px,70vw)] lg:w-auto">
+              <li key={d.foto} className="w-[min(256px,70vw)] lg:w-auto">
                 <Revelar demora={0.08 + (i % 4) * 0.06} className="h-full">
                   <figure className={cn(tarjetaClara, "flex h-full flex-col overflow-hidden")}>
                     <div className="relative aspect-[4/5] bg-[linear-gradient(160deg,#0E4A63,#0B2233)]">
-                      <Image src={`/personal-trainer/docentes/${d.foto}`} alt={`${d.nombre}, docente de IdaClass`} fill sizes="(min-width: 1024px) 290px, 256px" className="object-cover object-top" />
+                      <Image src={d.foto} alt={`${d.nombre}, docente de IdaClass`} fill sizes="(min-width: 1024px) 290px, 256px" className="object-cover object-top" />
                     </div>
                     <figcaption className="flex flex-1 flex-col p-4">
-                      <span className="self-start rounded-full bg-[rgb(31_179_229/0.14)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.05em] text-home-celeste-hondo">{d.area}</span>
+                      <span className="self-start rounded-full bg-[rgb(31_179_229/0.14)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.05em] text-home-celeste-hondo">{AREAS_DOCENTES[d.area]}</span>
                       <span className="mt-2.5 block text-[17px] font-bold leading-[1.25] text-home-fondo">{d.nombre}</span>
                       {d.formacion && <span className="mt-1 block text-[14px] font-medium leading-[1.45] text-home-tinta">{d.formacion}</span>}
                     </figcaption>
