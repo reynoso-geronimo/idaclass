@@ -10,7 +10,7 @@ import { BotonIrCompra } from "./compra";
 import { PROGRAMA } from "./datos";
 
 /**
- * 3 · Programa de estudio: el panel "Tu recorrido de formación" del home, con cada etapa desplegable.
+ * 3 · Programa de estudio: el panel "Tu recorrido de formación" del home (etapas sin número), con cada etapa desplegable.
  * La línea se llena con el scroll y enciende cada etapa; con "reducir movimiento" queda llena.
  */
 export default function Programa() {
@@ -72,58 +72,56 @@ export default function Programa() {
           </div>
 
           <ol ref={lista} className="relative mt-5 grid gap-4">
-            <span aria-hidden="true" className="absolute bottom-[22px] left-[21px] top-[22px] w-0.5 rounded-full bg-[rgb(245_248_251/0.14)]" />
+            <span aria-hidden="true" className="absolute bottom-[26px] left-[9px] top-[26px] w-0.5 rounded-full bg-[rgb(245_248_251/0.14)]" />
             <span
               aria-hidden="true"
               style={{ transform: `scaleY(${avance})` }}
-              className="absolute bottom-[22px] left-[21px] top-[22px] w-0.5 origin-top rounded-full bg-home-celeste shadow-[0_0_10px_rgb(31_179_229/0.6)]"
+              className="absolute bottom-[26px] left-[9px] top-[26px] w-0.5 origin-top rounded-full bg-home-celeste shadow-[0_0_10px_rgb(31_179_229/0.6)]"
             />
             {PROGRAMA.map((m, i) => {
               const encendido = avance >= i / (PROGRAMA.length - 1) - 0.001;
+              const cabeza = (
+                <div>
+                  <span className="block text-[13px] font-medium leading-[1.3] text-home-celeste-claro">{m.rotulo}</span>
+                  <h3 className="text-[17px] font-medium leading-[1.3] text-home-blanco lg:text-[19px]">{m.titulo}</h3>
+                </div>
+              );
+              const caja = "rounded-[14px] border border-[rgb(245_248_251/0.12)] bg-[rgb(245_248_251/0.04)]";
               return (
-                <li key={m.rotulo} className="relative grid grid-cols-[44px_minmax(0,1fr)] items-start gap-x-4">
+                <li key={m.titulo} className="relative grid grid-cols-[20px_minmax(0,1fr)] items-start gap-x-4">
                   <span
+                    aria-hidden="true"
                     className={cn(
-                      "relative mt-1 grid size-11 place-content-center rounded-full border-2 text-[15px] font-bold transition-[background-color,border-color,color,box-shadow] duration-300",
+                      "relative mt-4 size-5 rounded-full border-2 transition-[background-color,border-color,box-shadow] duration-300",
                       encendido
-                        ? "border-[rgb(31_179_229/0.35)] bg-home-celeste text-home-fondo shadow-[0_0_0_4px_rgb(31_179_229/0.15)]"
-                        : "border-[rgb(245_248_251/0.18)] bg-[#0C2C41] text-home-gris"
+                        ? "border-home-celeste bg-home-celeste shadow-[0_0_0_4px_rgb(31_179_229/0.2)]"
+                        : "border-[rgb(245_248_251/0.3)] bg-[#0C2C41]"
                     )}
-                  >
-                    {i + 1}
-                  </span>
-                  <details className="group rounded-[14px] border border-[rgb(245_248_251/0.12)] bg-[rgb(245_248_251/0.04)] transition-colors open:border-[rgb(31_179_229/0.5)]">
-                    <summary className="grid min-h-[52px] cursor-pointer list-none grid-cols-[minmax(0,1fr)_32px] items-center gap-x-3 rounded-[14px] px-4 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-home-celeste [&::-webkit-details-marker]:hidden">
-                      <div>
-                        <span className="block text-[13px] font-medium leading-[1.3] text-home-celeste-claro">{m.rotulo}</span>
-                        <h3 className="text-[17px] font-medium leading-[1.3] text-home-blanco lg:text-[19px]">{m.titulo}</h3>
+                  />
+                  {m.items || m.texto ? (
+                    <details className={cn(caja, "group transition-colors open:border-[rgb(31_179_229/0.5)]")}>
+                      <summary className="grid min-h-[52px] cursor-pointer list-none grid-cols-[minmax(0,1fr)_32px] items-center gap-x-3 rounded-[14px] px-4 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-home-celeste [&::-webkit-details-marker]:hidden">
+                        {cabeza}
+                        <span className="grid size-8 place-content-center rounded-full border border-[rgb(245_248_251/0.2)] text-home-blanco transition-[transform,background-color,border-color,color] duration-200 group-open:rotate-180 group-open:border-home-celeste group-open:bg-home-celeste group-open:text-home-fondo">
+                          <ChevronDown className="size-4" />
+                        </span>
+                      </summary>
+                      <div className="px-4 pb-4 text-[15px] font-medium leading-[1.55] lg:text-[16px]">
+                        {m.items && (
+                          <ul className="grid gap-1.5">
+                            {m.items.map((x) => (
+                              <li key={x} className="grid grid-cols-[14px_minmax(0,1fr)] before:mt-[0.6em] before:size-1.5 before:rounded-full before:bg-home-celeste before:content-['']">
+                                {x}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {m.texto && <p>{m.texto}</p>}
                       </div>
-                      <span className="grid size-8 place-content-center rounded-full border border-[rgb(245_248_251/0.2)] text-home-blanco transition-[transform,background-color,border-color,color] duration-200 group-open:rotate-180 group-open:border-home-celeste group-open:bg-home-celeste group-open:text-home-fondo">
-                        <ChevronDown className="size-4" />
-                      </span>
-                    </summary>
-                    <div className="px-4 pb-4 text-[15px] font-medium leading-[1.55] lg:text-[16px]">
-                      {m.items && (
-                        <ul className="grid gap-1.5">
-                          {m.items.map((x) => (
-                            <li key={x} className="grid grid-cols-[14px_minmax(0,1fr)] before:mt-[0.6em] before:size-1.5 before:rounded-full before:bg-home-celeste before:content-['']">
-                              {x}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                      {m.anexos && (
-                        <ul className="grid gap-3">
-                          {m.anexos.map((a) => (
-                            <li key={a.titulo}>
-                              <p className="font-bold text-home-blanco">{a.titulo}</p>
-                              {a.texto && <p className="mt-0.5">{a.texto}</p>}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </details>
+                    </details>
+                  ) : (
+                    <div className={cn(caja, "flex min-h-[52px] items-center px-4 py-2.5")}>{cabeza}</div>
+                  )}
                 </li>
               );
             })}
