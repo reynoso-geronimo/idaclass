@@ -240,8 +240,8 @@ export const PREGUNTAS = [
       { para: "Para cursar Presencial:", accion: "inscribirme", sigue: "y elegí la sede que te quede más cómoda." },
     ],
   },
-  { p: "Qué necesito para anotarme?", r: "Tener 18 años, o 16 con autorización. Para reservar tu cupo debes abonar la cuota 1, una vez se cubren los cupos, se cierra la inscripción." },
-  { p: "Cuándo empieza?", r: "Inicia en abril de 2027. La preventa ya está disponible: inscríbete ahora y accede a beneficios exclusivos." },
+  { p: "Qué necesito para anotarme?", r: "Tener 18 años, o 16 con autorización. Para reservar tu cupo debés abonar la cuota 1, una vez se cubren los cupos, se cierra la inscripción." },
+  { p: "Cuándo empieza?", r: "Inicia en abril de 2027. La preventa ya está disponible: inscribite ahora y accedé a beneficios exclusivos." },
   {
     p: "Sirve para trabajar?",
     r: "Al terminar tenés tus certificados con código QR y acceso a la bolsa de trabajo y a pasantías en gimnasios. Durante el curso trabajás tu marca personal y habilidades comerciales para trabajar en un gimnasio o por tu cuenta.",
