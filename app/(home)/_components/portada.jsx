@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { PROGRAMA_HREF } from "./datos";
+import { INSCRIPCION_HREF } from "./datos";
 import { BotonWhatsApp } from "./pedido";
 import { Flota, Inclina, Revelar } from "./movimiento";
 import { VideoLoop } from "./videos";
@@ -27,8 +27,8 @@ export default function Portada() {
             trabajar donde quieras: en los mejores gimnasios o por cuenta propia.
           </p>
           <div id="acciones-portada" className="order-3 mt-6 flex flex-col gap-3 lg:order-4 lg:mt-8 lg:flex-row">
-            <BotonHome href={PROGRAMA_HREF} brillo className="w-full lg:w-auto">
-              Quiero recibir el programa
+            <BotonHome href={INSCRIPCION_HREF} brillo className="w-full lg:w-auto">
+              Inscribirme ahora
             </BotonHome>
             <BotonWhatsApp puerta="asesor" variante="verde-borde" className="w-full lg:w-auto">
               Hablar con un asesor
@@ -52,7 +52,7 @@ export default function Portada() {
                 <VideoLoop src="/home-nuevo/portada-loop-720.mp4" />
               </div>
               <a
-                href="#julio"
+                href="#equipo"
                 className="absolute left-3 top-3 z-[2] inline-flex items-center gap-2 rounded-full border border-[rgb(245_248_251/0.18)] bg-[rgb(7_24_38/0.9)] py-1.5 pl-1.5 pr-3.5 text-[11px] font-medium leading-[1.3] text-home-gris shadow-[0_10px_24px_-10px_rgb(2_10_18/0.9)] motion-safe:animate-home-flota-ficha lg:-left-12 lg:top-8"
               >
                 <Image src="/home-nuevo/julio-cara-112.webp" alt="" width={28} height={28} className="size-7 rounded-full" />

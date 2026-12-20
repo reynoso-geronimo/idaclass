@@ -166,6 +166,11 @@ module.exports = {
           "50%, 68%": { translate: "0 -4px" },
           "100%": { translate: "0 0" },
         },
+        // La mano que señala las tarjetas de situaciones: baja y vuelve.
+        "home-senala": {
+          "0%, 100%": { translate: "0 -2px" },
+          "50%": { translate: "0 3px" },
+        },
         "home-brillo": {
           from: { transform: "translateX(-120%)" },
           to: { transform: "translateX(120%)" },
@@ -182,6 +187,7 @@ module.exports = {
         "le-marquee": "le-marquee var(--le-marquee-duration, 30s) linear infinite",
         "home-flota": "home-flota 7s ease-in-out infinite",
         "home-flota-ficha": "home-flota-ficha 5.5s ease-in-out 1.4s infinite",
+        "home-senala": "home-senala 1.2s ease-in-out infinite",
         "home-gira": "spin 160s linear infinite",
         "home-brillo": "home-brillo 900ms cubic-bezier(0.22,1,0.36,1) 600ms both",
       },

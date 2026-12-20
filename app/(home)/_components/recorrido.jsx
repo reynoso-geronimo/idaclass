@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { MODULOS, PROGRAMA_HREF } from "./datos";
+import { MODULOS, INSCRIPCION_HREF } from "./datos";
 import { Revelar } from "./movimiento";
 import { BotonHome, Disco, Golpe, Trama, bajada, bloque, envoltura, h2 } from "./ui";
 
 /**
- * 6 · Recorrido de 6 meses: la línea se llena con el scroll y enciende cada módulo cuando pasa por su círculo.
+ * 6 · Recorrido de 6 meses: la línea se llena con el scroll y enciende cada módulo cuando pasa por su punto.
+ * Cada tramo va de un punto al siguiente, así la línea calza aunque un título ocupe dos renglones.
  * Con "reducir movimiento" queda llena desde el principio.
  */
 export default function Recorrido() {
@@ -70,35 +71,37 @@ export default function Recorrido() {
           >
             <div className="flex items-center justify-between gap-4 border-b border-[rgb(245_248_251/0.12)] pb-4">
               <p className="text-[16px] font-medium text-home-blanco lg:text-[17px]">Tu recorrido de formación</p>
-              <Badge variant="outline" className="rounded-full border-home-celeste px-3 py-1 text-[13px] font-bold text-home-celeste-claro">
+              <Badge variant="outline" className="shrink-0 whitespace-nowrap rounded-full border-home-celeste px-3 py-1 text-[13px] font-bold text-home-celeste-claro">
                 6 meses
               </Badge>
             </div>
 
             <ol ref={lista} className="relative mt-5 grid gap-5">
-              {/* la línea, detrás de los círculos: gris de fondo y celeste que se llena */}
-              <span aria-hidden="true" className="absolute bottom-[22px] left-[21px] top-[22px] w-0.5 rounded-full bg-[rgb(245_248_251/0.14)]" />
-              <span
-                aria-hidden="true"
-                style={{ transform: `scaleY(${avance})` }}
-                className="absolute bottom-[22px] left-[21px] top-[22px] w-0.5 origin-top rounded-full bg-home-celeste shadow-[0_0_10px_rgb(31_179_229/0.6)]"
-              />
-              {MODULOS.map((titulo, i) => {
-                const encendido = avance >= i / (MODULOS.length - 1) - 0.001;
+              {MODULOS.map(({ tipo, titulo }, i) => {
+                // Cuánto del tramo que sale de este punto ya se llenó: < 0 = la línea todavía no llegó.
+                const tramo = avance * (MODULOS.length - 1) - i;
+                const encendido = tramo >= -0.001;
                 return (
-                  <li key={titulo} className="relative grid grid-cols-[44px_minmax(0,1fr)] items-center gap-x-4">
+                  <li key={titulo} className="relative grid grid-cols-[20px_minmax(0,1fr)] gap-x-4">
+                    {i < MODULOS.length - 1 && (
+                      <span aria-hidden="true" className="absolute -bottom-10 left-[9px] top-5 w-0.5 bg-[rgb(245_248_251/0.14)]">
+                        <span
+                          style={{ transform: `scaleY(${Math.max(0, Math.min(1, tramo))})` }}
+                          className="absolute inset-0 origin-top bg-home-celeste shadow-[0_0_10px_rgb(31_179_229/0.6)]"
+                        />
+                      </span>
+                    )}
                     <span
+                      aria-hidden="true"
                       className={cn(
-                        "relative grid size-11 place-content-center rounded-full border-2 text-[15px] font-bold transition-[background-color,border-color,color,box-shadow] duration-300",
+                        "relative mt-2.5 size-5 rounded-full border-2 transition-[background-color,border-color,box-shadow] duration-300",
                         encendido
-                          ? "border-[rgb(31_179_229/0.35)] bg-home-celeste text-home-fondo shadow-[0_0_0_4px_rgb(31_179_229/0.15)]"
-                          : "border-[rgb(245_248_251/0.18)] bg-[#0C2C41] text-home-gris"
+                          ? "border-home-celeste bg-home-celeste shadow-[0_0_0_4px_rgb(31_179_229/0.2)]"
+                          : "border-[rgb(245_248_251/0.3)] bg-[#0C2C41]"
                       )}
-                    >
-                      {i + 1}
-                    </span>
+                    />
                     <div>
-                      <p className="text-[13px] font-medium leading-[1.3] text-home-celeste-claro">Módulo {i + 1}</p>
+                      <p className="text-[13px] font-medium leading-[1.3] text-home-celeste-claro">{tipo}</p>
                       <h3 className="text-[17px] font-medium leading-[1.3] text-home-blanco lg:text-[19px]">{titulo}</h3>
                     </div>
                   </li>
@@ -111,8 +114,8 @@ export default function Recorrido() {
             </p>
           </Revelar>
           <div className="mt-[22px] flex lg:mt-[26px]">
-            <BotonHome href={PROGRAMA_HREF} className="max-lg:w-full">
-              Quiero recibir el programa
+            <BotonHome href={INSCRIPCION_HREF} className="max-lg:w-full">
+              Inscribirme ahora
             </BotonHome>
           </div>
         </div>

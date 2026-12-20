@@ -39,6 +39,8 @@ const variantes = {
     "bg-[linear-gradient(180deg,#3BE07A_0%,#25D366_55%,#1EBE5A_100%)] hover:bg-[linear-gradient(180deg,#3BE07A_0%,#25D366_55%,#1EBE5A_100%)] shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_2px_4px_rgb(2_10_18/0.4),0_10px_24px_-10px_rgb(37_211_102/0.55)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_2px_4px_rgb(2_10_18/0.4),0_16px_36px_-10px_rgb(37_211_102/0.8)]",
   "verde-borde":
     "border border-home-verde bg-[rgb(37_211_102/0.08)] text-home-blanco hover:bg-[rgb(37_211_102/0.16)] [&_svg]:text-home-verde",
+  borde:
+    "border border-[rgb(245_248_251/0.25)] bg-[rgb(245_248_251/0.06)] text-home-blanco hover:bg-[rgb(245_248_251/0.12)]",
 };
 
 /** Botón del home sobre el Button de shadcn (asChild: siempre es un link). */
@@ -154,12 +156,14 @@ export function IconoArea({ nombre, className }) {
   );
 }
 
+/** Mano que señala hacia abajo. */
 export function IconoMano({ className }) {
   return (
     <svg viewBox="0 0 24 24" {...trazo} strokeWidth="1.6" aria-hidden="true" className={className}>
-      <path d="M9 11.5V5.2a1.6 1.6 0 0 1 3.2 0v5.3" />
-      <path d="M12.2 10.2V9a1.6 1.6 0 0 1 3.2 0v1.6" />
-      <path d="M15.4 10.4a1.6 1.6 0 0 1 3.2 0V14a6 6 0 0 1-6 6h-.8a6 6 0 0 1-4.7-2.3l-2.6-3.3a1.6 1.6 0 0 1 2.4-2.1L9 14" />
+      <path d="M8 9.6v10.3a1.6 1.6 0 0 0 3.2 0v-7.4" />
+      <path d="M11.2 14a1.5 1.5 0 0 0 3 0v-2.2" />
+      <path d="M14.2 13.4a1.45 1.45 0 0 0 2.9 0v-2" />
+      <path d="M17.1 12.4a1.4 1.4 0 0 0 2.8 0V8a5 5 0 0 0-5-5h-3.2a5 5 0 0 0-4 2L4.4 9a1.5 1.5 0 0 0 2.4 1.8L8 9.6" />
     </svg>
   );
 }

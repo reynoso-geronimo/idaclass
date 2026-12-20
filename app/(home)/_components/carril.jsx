@@ -6,9 +6,10 @@ import { cn } from "@/lib/utils";
 
 /**
  * Fila deslizable del celu (con imán y flechas) que en compu pasa a ser la grilla que diga `className`.
+ * Con `siempre`, sigue siendo fila deslizable (con flechas) también en compu.
  * Cada hijo debe ser un <li> con su ancho de celu (p. ej. "w-[300px] lg:w-auto").
  */
-export default function Carril({ etiqueta = "elemento", oscuro = false, className, children }) {
+export default function Carril({ etiqueta = "elemento", oscuro = false, siempre = false, className, children }) {
   const fila = useRef(null);
   const [borde, setBorde] = useState({ inicio: true, fin: false });
 
@@ -46,14 +47,14 @@ export default function Carril({ etiqueta = "elemento", oscuro = false, classNam
         tabIndex={0}
         className={cn(
           "-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-10 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-          "lg:mx-0 lg:grid lg:snap-none lg:overflow-visible lg:px-0 lg:pb-0",
+          siempre ? "lg:mx-0 lg:scroll-px-0 lg:px-0" : "lg:mx-0 lg:grid lg:snap-none lg:overflow-visible lg:px-0 lg:pb-0",
           "[&>li]:shrink-0 [&>li]:snap-start",
           className
         )}
       >
         {children}
       </ul>
-      <div className="-mt-6 flex gap-3 lg:hidden">
+      <div className={cn("-mt-6 flex gap-3", !siempre && "lg:hidden")}>
         <button type="button" className={flecha} onClick={() => mover(-1)} disabled={borde.inicio} aria-label={`${etiqueta} anterior`}>
           <ChevronLeft className="size-5" />
         </button>

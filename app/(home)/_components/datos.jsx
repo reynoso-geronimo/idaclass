@@ -3,23 +3,21 @@
  * Origen: demo de Facundo Leston (idaclass-demo-revision.lestonfacundo.workers.dev, devolución de IdaClass del 27/11/2026).
  * Cambios respecto del demo:
  *  - WhatsApp: el número de asesores de IdaClass (el mismo del botón flotante del sitio), no el de la demo.
- *  - "Quiero recibir el programa" lleva al formulario de la landing de Personal Trainer (registro + conversión en GTM).
+ *  - Todos los "Inscribirme ahora" llevan a la página del curso de Personal Trainer en cursos de formación.
  *  - Sin los recuadros "se completa con el equipo" ni los "a confirmar" (en el demo solo se ven con ?pendientes).
  */
 
 export const WHATSAPP = "5491152594355";
-export const PROGRAMA_HREF = "/v3/Personal-Trainer#form";
+export const INSCRIPCION_HREF = "/cursos-formacion/Personal Trainer";
 export const SEDES_OFICIALES_HREF = "/sedes-oficiales";
+// Landing del stream de lanzamiento: todavía no existe. Mientras sea null, el botón dice "Próximamente" y no lleva a ningún lado.
+export const STREAM_HREF = null;
 
 // Primera línea de cada mensaje de WhatsApp. Las de CON_SITUACION suman la situación elegida en el bloque 3.
 export const PUERTAS = {
   asesor: "Hola, quiero hablar con un asesor por el curso de Personal Trainer. Vi la web.",
-  inscribirme: "Hola, quiero inscribirme al curso de Personal Trainer. Vi la web.",
-  listaAntes: "Hola, quiero que me avisen cuando se abra la lista 2027. Vi la web.",
-  listaDesde: "Hola, quiero anotarme en la lista 2027. Vi la web.",
-  stream: "Hola, quiero que me avisen del stream de lanzamiento (STREAM). Vi la web.",
 };
-export const CON_SITUACION = ["asesor", "inscribirme"];
+export const CON_SITUACION = ["asesor"];
 
 export const SITUACIONES = [
   {
@@ -52,21 +50,6 @@ export const SITUACIONES = [
     alt: "Profe de IdaClass en el press de banca, con la remera de la academia",
   },
 ];
-
-// Lista 2027: el texto cambia solo a las 0 h del martes 15/12, hora argentina.
-export const LISTA_2027 = {
-  apertura: "2026-12-15T00:00:00-03:00",
-  antes: {
-    puerta: "Se abre el martes 15/12. Te avisamos apenas esté abierta.",
-    boton: "Avisame cuando se abra",
-    faq: "se abre el martes 15/12.",
-  },
-  desde: {
-    puerta: "Ya está abierta. Anotate y sé de los primeros en enterarte de la cursada 2027.",
-    boton: "Anotarme en la lista 2027",
-    faq: "ya está abierta.",
-  },
-};
 
 // Logos de la carpeta "LOGOS PARTNERS" (27/11). w/h = tamaño original; medidaLogo los iguala por superficie.
 const SEDES = [
@@ -153,18 +136,34 @@ export const METODOLOGIA = [
   },
 ];
 
-// Cuadros reales de sus videos (sin nombre en el demo: no se sabe quién es cada uno).
-export const PROFES = [
-  { foto: "/home-nuevo/10-880.webp", w: 880, h: 1100, alt: "Profe de IdaClass con la remera de la academia, hablando a cámara en el gimnasio" },
-  { foto: "/home-nuevo/12-960.webp", w: 960, h: 1200, alt: "Profe de IdaClass sonriendo en el piso del gimnasio" },
-  { foto: "/home-nuevo/11-840.webp", w: 840, h: 1050, alt: "Profe de Personal Trainer de IdaClass explicando a cámara en una sala de musculación" },
+// Equipo docente: carpeta "FOTOS PROFESIONALES" del Drive (16/12/2026), una subcarpeta por área y
+// "Nombre - Formación" en el nombre de cada foto. Fotos recortadas a 4:5 en public/home-nuevo/docentes.
+// Luisa Ahumada estaba en ÁREA TÉCNICA y va en habilidades blandas (confirmado).
+// Ariel Tejera y Emilio Masabeu, también en la carpeta, no van. Leandro es Sosa (la foto decía Sanchez).
+export const AREAS_DOCENTES = {
+  tecnica: "Área técnica",
+  blandas: "Habilidades blandas",
+  negocio: "Área de negocio",
+};
+export const DOCENTES = [
+  { nombre: "Julio Anghilante", formacion: "CEO y Fundador de IdaClass, Coach Ontológico", area: "negocio", foto: "/home-nuevo/docentes/julio-anghilante.webp" },
+  { nombre: "Juan Manuel Renda", formacion: "Lic. en Kinesiología y Fisiatría, Magíster en Educación Física", area: "tecnica", foto: "/home-nuevo/docentes/juan-manuel-renda.webp" },
+  { nombre: "Pablo Pascualini", formacion: "Lic. en Educación Física y Vicedirector Depto. Cs. de la Salud y Deporte", area: "tecnica", foto: "/home-nuevo/docentes/pablo-pascualini.webp" },
+  { nombre: "Leandro Sosa", formacion: "Prof. Nacional de Educación Física", area: "tecnica", foto: "/home-nuevo/docentes/leandro-sosa.webp" },
+  { nombre: "Florencia Scarmano", formacion: "Prof. Nacional de Educación Física", area: "tecnica", foto: "/home-nuevo/docentes/florencia-scarmano.webp" },
+  { nombre: "Marcelo Ducca", formacion: "Lic. en Educación Física", area: "tecnica", foto: "/home-nuevo/docentes/marcelo-ducca.webp" },
+  { nombre: "Luisa María Ahumada", formacion: "Coach Ontológico Profesional y Máster en PNL", area: "blandas", foto: "/home-nuevo/docentes/luisa-maria-ahumada.webp" },
+  { nombre: "Ignacio Avalos", formacion: "Coach Laboral y Líder de Operaciones de IdaClass", area: "blandas", foto: "/home-nuevo/docentes/ignacio-avalos.webp" },
+  { nombre: "Hernán Fernández Vila", formacion: "Socio y Director de RG Consulting", area: "negocio", foto: "/home-nuevo/docentes/hernan-fernandez-vila.webp" },
+  { nombre: "Rubén González", formacion: "Adm. de Empresas y fundador de RG Consulting", area: "negocio", foto: "/home-nuevo/docentes/ruben-gonzalez.webp" },
 ];
 
 export const MODULOS = [
-  "Entrenamiento para principiantes",
-  "Entrenamiento de la fuerza",
-  "Entrenamiento funcional e híbrido",
-  "Habilidades blandas & negocio",
+  { tipo: "Módulo", titulo: "Entrenamiento para principiantes" },
+  { tipo: "Módulo", titulo: "Entrenamiento de la fuerza" },
+  { tipo: "Módulo", titulo: "Entrenamiento funcional e híbrido" },
+  { tipo: "Módulo", titulo: "Habilidades blandas & negocio" },
+  { tipo: "Anexo", titulo: "Anatomía, fisiología y biomecánica" },
 ];
 
 export const CERTIFICADOS = [
@@ -230,15 +229,19 @@ export const FORMACIONES = [
   },
 ];
 
-// La respuesta de "Cuándo empieza?" depende de la fecha de la lista 2027: la arma preguntas.jsx.
+// `pasos`: lista debajo de la respuesta; `accion` es el botón que nombra, y preguntas.jsx lo convierte en link.
 export const PREGUNTAS = [
   { p: "Cuánto dura?", r: "6 meses." },
   {
     p: "Cómo se cursa?",
-    r: "Online en vivo, con una clase de 2 horas por semana y la grabación de cada clase, o presencial en una sede de la red. La teoría está en el campus: videos, material de lectura y autoevaluaciones.",
+    r: "Contamos con dos modalidades de cursada: Online (con clases en vivo) y Presencial.",
+    pasos: [
+      { para: "Para cursar Online:", accion: "asesor", sigue: "para que te guiemos en el proceso." },
+      { para: "Para cursar Presencial:", accion: "inscribirme", sigue: "y elegí la sede que te quede más cómoda." },
+    ],
   },
-  { p: "Qué necesito para anotarme?", r: "Tener 18 años, o 16 con autorización. Para cursar presencial se pide apto médico." },
-  { p: "Cuándo empieza?", lista: true },
+  { p: "Qué necesito para anotarme?", r: "Tener 18 años, o 16 con autorización. Para reservar tu cupo debés abonar la cuota 1, una vez se cubren los cupos, se cierra la inscripción." },
+  { p: "Cuándo empieza?", r: "Inicia en abril de 2027. La preventa ya está disponible: inscribite ahora y accedé a beneficios exclusivos." },
   {
     p: "Sirve para trabajar?",
     r: "Al terminar tenés tus certificados con código QR y acceso a la bolsa de trabajo y a pasantías en gimnasios. Durante el curso trabajás tu marca personal y habilidades comerciales para trabajar en un gimnasio o por tu cuenta.",

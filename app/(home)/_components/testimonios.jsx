@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { GOOGLE, PROGRAMA_HREF, RESENAS } from "./datos";
+import { GOOGLE, INSCRIPCION_HREF, RESENAS } from "./datos";
 import Carril from "./carril";
 import { Revelar } from "./movimiento";
 import { BotonHome, Disco, Estrellas, Golpe, Trama, bajada, bloque, envoltura, h2, tarjetaClara, tarjetaHover } from "./ui";
@@ -33,7 +33,7 @@ export default function Testimonios() {
               ¡Vos también podés ser un caso de éxito gracias a IdaClass!
             </Revelar>
             <div className="mt-8 hidden lg:flex">
-              <BotonHome href={PROGRAMA_HREF}>Quiero recibir el programa</BotonHome>
+              <BotonHome href={INSCRIPCION_HREF}>Inscribirme ahora</BotonHome>
             </div>
           </div>
         </div>
