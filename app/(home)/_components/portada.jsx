@@ -51,16 +51,6 @@ export default function Portada() {
                 />
                 <VideoLoop src="/home-nuevo/portada-loop-720.mp4" />
               </div>
-              <a
-                href="#equipo"
-                className="absolute left-3 top-3 z-[2] inline-flex items-center gap-2 rounded-full border border-[rgb(245_248_251/0.18)] bg-[rgb(7_24_38/0.9)] py-1.5 pl-1.5 pr-3.5 text-[11px] font-medium leading-[1.3] text-home-gris shadow-[0_10px_24px_-10px_rgb(2_10_18/0.9)] motion-safe:animate-home-flota-ficha lg:-left-12 lg:top-8"
-              >
-                <Image src="/home-nuevo/julio-cara-112.webp" alt="" width={28} height={28} className="size-7 rounded-full" />
-                <span>
-                  <b className="block text-[12px] font-bold text-home-blanco">Julio Anghilante</b>
-                  25 años de trayectoria
-                </span>
-              </a>
               <p className="absolute bottom-3 right-3 z-[2] rounded-full border border-[rgb(245_248_251/0.18)] bg-[rgb(7_24_38/0.9)] px-3.5 py-2 text-[12px] font-bold leading-[1.3] text-home-blanco shadow-[0_10px_24px_-10px_rgb(2_10_18/0.9)] lg:-right-6 lg:bottom-8">
                 Profe de IdaClass, corrigiendo en el piso
               </p>

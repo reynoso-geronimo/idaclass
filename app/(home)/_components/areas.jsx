@@ -22,7 +22,8 @@ export default function Areas() {
             </Revelar>
           </div>
           <Revelar as="p" demora={0.16} className={cn(bajada, "lg:col-span-5 lg:col-start-8 lg:m-0 lg:pb-1.5")}>
-            Desarrollá las 4 áreas claves que hoy buscan los gimnasios y clientes en un Personal Trainer.
+            Somos la única formación que domina las 4 áreas clave que hoy exigen los gimnasios y clientes para contratar a un
+            Personal Trainer.
           </Revelar>
         </div>
 
