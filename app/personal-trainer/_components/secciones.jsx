@@ -277,9 +277,9 @@ export function Testimonios() {
           </a>
         </Revelar>
         <div className="mt-6 lg:mt-8">
-          <Carril etiqueta="Reseña" className="lg:grid-cols-3 lg:gap-6">
+          <Carril etiqueta="Reseña" siempre className="lg:gap-6">
             {RESENAS.map((r, i) => (
-              <li key={r.nombre} className="w-[min(300px,82vw)] lg:w-auto">
+              <li key={r.nombre} className="w-[min(300px,82vw)] lg:w-[calc((100%_-_48px)/3)]">
                 <Revelar demora={0.08 + Math.min(i, 3) * 0.06} className="h-full">
                   <Card className={cn(tarjetaClara, tarjetaHover, "flex h-full flex-col p-5 lg:p-6")}>
                     <Estrellas className="mb-3.5" />
@@ -322,10 +322,10 @@ export function EquipoDocente() {
           experiencia práctica con formación académica para que aprendas de los mejores.
         </Revelar>
         <div className="mt-8">
-          <Carril etiqueta="Docente" className="lg:grid-cols-4 lg:gap-6">
+          <Carril etiqueta="Docente" siempre className="lg:gap-6">
             {DOCENTES.map((d, i) => (
-              <li key={d.foto} className="w-[min(256px,70vw)] lg:w-auto">
-                <Revelar demora={0.08 + (i % 4) * 0.06} className="h-full">
+              <li key={d.foto} className="w-[min(256px,70vw)] lg:w-[calc((100%_-_72px)/4)]">
+                <Revelar demora={0.08 + Math.min(i, 3) * 0.06} className="h-full">
                   <figure className={cn(tarjetaClara, "flex h-full flex-col overflow-hidden")}>
                     <div className="relative aspect-[4/5] bg-[linear-gradient(160deg,#0E4A63,#0B2233)]">
                       <Image src={d.foto} alt={`${d.nombre}, docente de IdaClass`} fill sizes="(min-width: 1024px) 290px, 256px" className="object-cover object-top" />
