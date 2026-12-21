@@ -30,8 +30,8 @@ export const SITUACIONES = [
   },
   {
     id: "criterio",
-    titulo: "Quiero entrenar con criterio propio",
-    mensaje: "quiero entrenar con criterio propio",
+    titulo: "Quiero aprender a armar mis entrenamientos",
+    mensaje: "quiero aprender a armar mis entrenamientos",
     desc: (
       <>
         Estás cansado de ir al gimnasio, seguir rutinas genéricas de internet y sentir que nadie te corrige. Necesitás
@@ -51,13 +51,13 @@ export const SITUACIONES = [
   },
 ];
 
-// Logos de la carpeta "LOGOS PARTNERS" (27/11). w/h = tamaño original; medidaLogo los iguala por superficie.
+// Logos de la carpeta "LOGOS PARTNERS" (27/11), menos Anyma Fitnessclub, que ya no va.
+// w/h = tamaño original; medidaLogo los iguala por superficie.
 const SEDES = [
   ["center-fit", "Center Fit", 185],
   ["pow-training-club", "POW Training Club", 278],
   ["lgc-lugano-gym-club", "LGC Lugano Gym Club", 142],
   ["vita-gym", "Vita Gym", 187],
-  ["anyma-fitnessclub", "Anyma Fitnessclub", 223],
   ["proteina-gym", "Proteína Gym", 120],
   ["ab", "AB", 101],
   ["gimnasio-graciela", "Gimnasio Graciela", 161],
@@ -100,10 +100,10 @@ export const AREAS = [
 ];
 
 export const PRACTICAS = [
-  { foto: "/home-nuevo/03-1080.webp", texto: "Práctica en grupo, con el profe en la máquina", alt: "Práctica en grupo del curso de Personal Trainer, con el profe en la máquina" },
-  { foto: "/home-nuevo/04-1080.webp", texto: "Práctica en Nitro Gym", alt: "Profe de IdaClass explicando al grupo durante una práctica en Nitro Gym" },
-  { foto: "/home-nuevo/05-1080.webp", texto: "Clase en POW Training Club", alt: "Clase del curso de Personal Trainer en POW Training Club" },
-  { foto: "/home-nuevo/06-1080.webp", texto: "Práctica con pesas rusas", alt: "Alumnos del curso de Personal Trainer practicando con pesas rusas" },
+  { foto: "/home-nuevo/03-1080.webp", texto: "Práctica guiada con docente", alt: "Práctica en grupo del curso de Personal Trainer, con el profe en la máquina" },
+  { foto: "/home-nuevo/04-1080.webp", texto: "Aprendé en grupo", alt: "Profe de IdaClass explicando al grupo durante una práctica en Nitro Gym" },
+  { foto: "/home-nuevo/05-1080.webp", texto: "Ganá experiencia", alt: "Clase del curso de Personal Trainer en POW Training Club" },
+  { foto: "/home-nuevo/06-1080.webp", texto: "Desarrollá tu técnica", alt: "Alumnos del curso de Personal Trainer practicando con pesas rusas" },
 ];
 
 export const METODOLOGIA = [
@@ -143,7 +143,7 @@ export const METODOLOGIA = [
 export const AREAS_DOCENTES = {
   tecnica: "Área técnica",
   blandas: "Habilidades blandas",
-  negocio: "Área de negocio",
+  negocio: "Área de negocio & UX",
 };
 export const DOCENTES = [
   { nombre: "Julio Anghilante", formacion: "CEO y Fundador de IdaClass, Coach Ontológico", area: "negocio", foto: "/home-nuevo/docentes/julio-anghilante.webp" },
