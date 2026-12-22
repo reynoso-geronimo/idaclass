@@ -1,4 +1,5 @@
 import Venta from "@/models/Venta";
+import Inscripcion from "@/models/Inscripcion";
 import { getNavePayment } from "@/lib/nave";
 
 // Webhook de notificaciones de Nave.
@@ -38,6 +39,17 @@ export async function POST(request) {
 
       if (Number.isNaN(userId)) {
         console.error("Pago Nave APPROVED sin buyer.user_id: la venta quedará sin usuario asociado:", payment.id);
+      }
+
+      // Checkout sin registro (preventa de Personal Trainer): si el pago es de una inscripción, queda pagada.
+      // Va aparte y antes de la venta: un problema acá no tiene que impedir que la venta se registre.
+      const externalId = payment.external_payment_id ?? body.external_payment_id;
+      if (externalId) {
+        try {
+          await Inscripcion.update({ estado: "pagada", payment_id_nave: payment.id }, { where: { external_payment_id: externalId } });
+        } catch (error) {
+          console.error("No se pudo marcar la inscripción como pagada:", externalId, error);
+        }
       }
 
       try {
