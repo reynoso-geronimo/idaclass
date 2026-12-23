@@ -81,6 +81,16 @@ module.exports = {
           pregunta: "#08688F",
           verde: "#25D366",
         },
+        // Landing del stream de lanzamiento 2027 (app/eventos/lanzamiento-2027), colores del diseño.
+        // Los demás colores de esa landing son los de Tailwind: sky, slate, orange-500 y green.
+        stream: {
+          fondo: "#022637",
+          hondo: "#011A26",
+          cierre: "#03314A",
+          claro: "#F4F7FA",
+          texto: "#C9D6E2",
+          gris: "#A9BCCD",
+        },
         so: {
           navy: "#022637",
           cyan: "#12b9ec",
@@ -170,6 +180,11 @@ module.exports = {
           from: { transform: "translateX(-120%)" },
           to: { transform: "translateX(120%)" },
         },
+        // Stream de lanzamiento: el punto de "en vivo" late hacia afuera.
+        "stream-pulso": {
+          from: { transform: "scale(1)", opacity: "0.85" },
+          to: { transform: "scale(2.8)", opacity: "0" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -184,6 +199,7 @@ module.exports = {
         "home-senala": "home-senala 1.2s ease-in-out infinite",
         "home-gira": "spin 160s linear infinite",
         "home-brillo": "home-brillo 900ms cubic-bezier(0.22,1,0.36,1) 600ms both",
+        "stream-pulso": "stream-pulso 1.4s ease-out infinite",
       },
 
     },

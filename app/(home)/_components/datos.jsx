@@ -10,8 +10,8 @@
 export const WHATSAPP = "5491152594355";
 export const INSCRIPCION_HREF = "/cursos-formacion/Personal Trainer";
 export const SEDES_OFICIALES_HREF = "/sedes-oficiales";
-// Landing del stream de lanzamiento: todavía no existe. Mientras sea null, el botón dice "Próximamente" y no lleva a ningún lado.
-export const STREAM_HREF = null;
+// Landing del stream de lanzamiento (app/eventos/lanzamiento-2027). Con null, el botón vuelve a decir "Próximamente" y no lleva a ningún lado.
+export const STREAM_HREF = "/eventos/lanzamiento-2027";
 
 // Primera línea de cada mensaje de WhatsApp. Las de CON_SITUACION suman la situación elegida en el bloque 3.
 export const PUERTAS = {
