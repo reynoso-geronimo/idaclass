@@ -89,6 +89,16 @@ const handler = NextAuth({
   ], pages: {
     signIn: '/signin'
   }, callbacks: {
+    // Al iniciar sesión queda guardado en el token con qué proveedor entró la persona y si ese proveedor
+    // verificó su email. El registro con contraseña NO verifica el email: por eso el backoffice de
+    // inscripciones (lib/backoffice.js) solo acepta sesiones de Google con email verificado.
+    async jwt({ token, account, profile }) {
+      if (account) {
+        token.provider = account.provider;
+        token.email_verified = account.provider === "google" && profile?.email_verified === true;
+      }
+      return token;
+    },
     async session({ session }) {
 
       try {

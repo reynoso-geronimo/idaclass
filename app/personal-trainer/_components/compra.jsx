@@ -53,6 +53,26 @@ export function CompraProvider({ children }) {
 }
 
 export const useCompra = () => useContext(CompraContext);
+
+/**
+ * ¿Sigue vigente el beneficio de la primera cuota? Depende de la hora, así que se decide en el navegador (la página
+ * puede venir de caché) y se vuelve a mirar cada 15 s y al volver a la pestaña: una página abierta cuando vence
+ * deja de mostrarlo sola. `desfase` corrige el reloj del dispositivo con la hora del servidor (ms).
+ */
+export function useBeneficio(desfase = 0) {
+  const [vigente, setVigente] = useState(true);
+  useEffect(() => {
+    const mirar = () => setVigente(beneficioVigente(Date.now() + desfase));
+    mirar();
+    const reloj = setInterval(mirar, 15000);
+    document.addEventListener("visibilitychange", mirar);
+    return () => {
+      clearInterval(reloj);
+      document.removeEventListener("visibilitychange", mirar);
+    };
+  }, [desfase]);
+  return vigente;
+}
 export const nombreSede = (s) => `${s.gimnasio} · ${s.lugar}`;
 
 export function linkAsesor(sedeId) {
@@ -121,9 +141,7 @@ export default function BloqueCompra({ n = 1, className }) {
   const sedesZona = useMemo(() => SEDES.filter((s) => s.zona === zona), [zona]);
   const elegida = SEDES.find((s) => s.id === sede);
   const sinSedes = zona && sedesZona.length === 0;
-  // El beneficio depende de la fecha: se decide en el navegador para que la página no quede vieja en caché.
-  const [conBeneficio, setConBeneficio] = useState(true);
-  useEffect(() => setConBeneficio(beneficioVigente()), []);
+  const conBeneficio = useBeneficio();
   const ahora = conBeneficio ? 0 : PRECIOS.beneficio.fin;
   const transferencia = calcular({ medio: "transferencia", ahora });
   const tarjeta = calcular({ medio: "tarjeta", ahora });
@@ -159,14 +177,17 @@ export default function BloqueCompra({ n = 1, className }) {
       </p>
       <p className="mt-4 text-[20px] font-bold leading-none">{COMPRA.cuotas} cuotas de</p>
       <p className="mt-1 text-[length:clamp(46px,13vw,60px)] font-bold leading-[1.05] tracking-[-0.03em] tabular-nums">{COMPRA.cuota}</p>
-      <p className="mt-1.5 text-[14px] font-medium text-home-tinta">Por transferencia · Total {COMPRA.precio}</p>
+      <p className="mt-1.5 text-[14px] font-medium text-home-tinta">
+        Por transferencia · {conBeneficio ? "Precio de preventa" : "Total"} {COMPRA.precio}
+      </p>
 
       {conBeneficio && (
         <div className="mt-5 grid grid-cols-[22px_minmax(0,1fr)] gap-x-2.5 rounded-xl border border-dashed border-[#2F9E44] bg-[#EBFBEE] p-3.5 text-[15px] font-medium leading-[1.4] text-[#1E6B30]">
           <Gift aria-hidden="true" className="mt-0.5 size-5" />
           <p>
             <b className="block font-bold">Inscribite hasta el {PRECIOS.beneficio.hasta}</b>
-            Tu primera cuota queda en {pesos(transferencia.primera)} en vez de {pesos(transferencia.cuota)}
+            Tu primera cuota queda en {pesos(transferencia.primera)} en vez de {pesos(transferencia.cuota)}: el curso completo te sale{" "}
+            <b className="font-bold">{pesos(transferencia.total)}</b>
           </p>
         </div>
       )}

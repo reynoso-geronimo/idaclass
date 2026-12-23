@@ -208,6 +208,6 @@ export const PREGUNTAS = [
   },
   {
     p: "¿Cuáles son los medios de pago?",
-    r: `Por transferencia: ${COMPRA.cuotas} cuotas de ${COMPRA.cuota} sin interés u ${COMPRA.precio} en un solo pago (${PRECIOS.descuento}% de descuento aplicado). También podés pagar con tarjeta a través de Nave, con un ${Math.round(PRECIOS.recargoTarjeta * 100)}% de recargo.`,
+    r: `Por transferencia: ${COMPRA.cuotas} cuotas de ${COMPRA.cuota} sin interés u ${COMPRA.precio} en un solo pago (${PRECIOS.descuento}% de descuento aplicado). Si te inscribís hasta el ${PRECIOS.beneficio.hasta}, además la primera cuota queda a mitad de precio: el curso completo te sale ${pesos(base - (base / PRECIOS.cuotas) * PRECIOS.beneficio.primeraCuota)}, en cuotas o en un pago. También podés pagar con tarjeta a través de Nave, con un ${Math.round(PRECIOS.recargoTarjeta * 100)}% de recargo.`,
   },
 ];

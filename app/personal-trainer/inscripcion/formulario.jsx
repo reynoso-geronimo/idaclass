@@ -4,8 +4,8 @@ import { useEffect, useId, useMemo, useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SEDES, ZONAS } from "../_components/datos";
-import { Selector, nombreSede } from "../_components/compra";
-import { MEDIOS, PLANES, PRECIOS, beneficioVigente, calcular, pesos } from "../_components/precios";
+import { Selector, nombreSede, useBeneficio } from "../_components/compra";
+import { MEDIOS, PLANES, PRECIOS, calcular, pesos } from "../_components/precios";
 import { crearInscripcion } from "./actions";
 
 const caja = "rounded-[20px] border border-[rgb(11_34_51/0.1)] bg-white p-5 text-home-fondo shadow-[0_1px_2px_rgb(11_34_51/0.07),0_24px_48px_-24px_rgb(14_74_99/0.38)] lg:p-7";
@@ -68,10 +68,18 @@ export default function Formulario({ sedeInicial }) {
   const [plan, setPlan] = useState("cuotas");
   const [campos, setCampos] = useState({});
   const [error, setError] = useState("");
+  const [aviso, setAviso] = useState("");
   const [enviando, iniciar] = useTransition();
-  // El beneficio depende de la fecha: se decide en el navegador (el servidor lo vuelve a decidir al cobrar).
-  const [conBeneficio, setConBeneficio] = useState(true);
-  useEffect(() => setConBeneficio(beneficioVigente()), []);
+  // Hasta que la página no está lista para enviar por JavaScript, el botón queda deshabilitado: un envío nativo
+  // del formulario mandaría nombre, email, teléfono y DNI en la URL.
+  const [listo, setListo] = useState(false);
+  useEffect(() => setListo(true), []);
+  // El beneficio depende de la hora. La pantalla lo decide sola (y lo apaga cuando vence), pero la que manda es
+  // la hora del servidor: si al enviar no coinciden, el servidor devuelve su hora y se corrige con `desfase`.
+  const [desfase, setDesfase] = useState(0);
+  const conBeneficio = useBeneficio(desfase);
+  // Inscripción anterior cuyo pago con tarjeta no se pudo iniciar: el próximo intento la reutiliza.
+  const [reintento, setReintento] = useState("");
 
   const sedesZona = useMemo(() => SEDES.filter((s) => s.zona === zona), [zona]);
   const elegida = SEDES.find((s) => s.id === sede);
@@ -81,16 +89,24 @@ export default function Formulario({ sedeInicial }) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget));
     setError("");
+    setAviso("");
     setCampos({});
     iniciar(async () => {
       let r;
       try {
-        r = await crearInscripcion({ ...f, sede, medio, plan });
+        r = await crearInscripcion({ ...f, sede, medio, plan, hoyMostrado: c.hoy, reintento });
       } catch {
         r = { ok: false, error: "No pudimos procesar la inscripción. Probá de nuevo en unos minutos." };
       }
       if (r.ok) {
         window.location.assign(r.ir);
+        return;
+      }
+      if (r.reintento) setReintento(r.reintento);
+      if (r.cambio) {
+        // El monto que se veía ya no vale: se actualiza con la hora del servidor y la persona confirma de nuevo.
+        setDesfase(r.cambio.ahora - Date.now());
+        setAviso("Actualizamos los montos: revisá cuánto pagás hoy y volvé a confirmar.");
         return;
       }
       setCampos(r.campos || {});
@@ -99,7 +115,7 @@ export default function Formulario({ sedeInicial }) {
   };
 
   return (
-    <form onSubmit={enviar} noValidate className="mx-auto grid max-w-[1040px] gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
+    <form method="post" onSubmit={enviar} noValidate className="mx-auto grid max-w-[1040px] gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
       <div className={caja}>
         <h1 className="text-[24px] font-bold leading-[1.2] lg:text-[28px]">Tu inscripción</h1>
         <p className="mt-1.5 text-[15px] font-medium text-home-tinta">No hace falta crear una cuenta. Usamos estos datos para confirmarte el cupo y darte acceso al campus.</p>
@@ -210,9 +226,12 @@ export default function Formulario({ sedeInicial }) {
         <p role="alert" className={cn("mt-4 text-[14px] font-bold text-[#D9480F]", !error && "hidden")}>
           {error}
         </p>
+        <p role="status" className={cn("mt-4 rounded-xl border border-[#F08C00] bg-[#FFF4E6] px-4 py-3 text-[14px] font-bold text-[#A34E00]", !aviso && "hidden")}>
+          {aviso}
+        </p>
         <button
           type="submit"
-          disabled={enviando}
+          disabled={enviando || !listo}
           className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-xl bg-home-celeste px-4 text-[16px] font-bold text-home-fondo shadow-[0_10px_24px_-10px_rgb(31_179_229/0.9)] outline-none transition hover:brightness-105 focus-visible:ring-2 focus-visible:ring-home-fondo focus-visible:ring-offset-2 disabled:opacity-70"
         >
           {enviando && <Loader2 aria-hidden="true" className="size-5 animate-spin" />}

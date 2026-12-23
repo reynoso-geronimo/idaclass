@@ -5,11 +5,16 @@ import sequelize from "../lib/sequelize.js";
  * Inscripción a un curso hecha sin cuenta (preventa 2027 de Personal Trainer). Se crea al enviar el checkout
  * y guarda lo que se eligió y lo que hay que pagar; el pago llega después (Nave o comprobante de transferencia).
  * `token` es el identificador público: va en la URL de seguimiento, donde se sube el comprobante.
- * Estados: pendiente_pago -> comprobante_recibido -> pagada | rechazada (tarjeta: pendiente_pago -> pagada).
+ * Estados:
+ *  - transferencia: pendiente_pago -> comprobante_recibido -> pagada | rechazada (rechazada admite otro comprobante)
+ *  - tarjeta: pendiente_pago -> pagada cuando Nave avisa el pago; pago_no_iniciado si Nave no pudo crear el pago
+ *    (el checkout la reutiliza al reintentar); pago_a_revisar si Nave aprobó un pago que no coincide con lo esperado.
  * La tabla se crea con scripts/migrate-inscripciones.mjs.
  */
 export const ESTADOS = {
   pendiente_pago: "Pendiente de pago",
+  pago_no_iniciado: "Pago no iniciado",
+  pago_a_revisar: "Pago a revisar",
   comprobante_recibido: "Comprobante recibido",
   pagada: "Pagada",
   rechazada: "Comprobante rechazado",

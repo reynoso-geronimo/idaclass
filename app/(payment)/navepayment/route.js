@@ -1,5 +1,5 @@
 import Venta from "@/models/Venta";
-import Inscripcion from "@/models/Inscripcion";
+import { confirmarPagoNave } from "@/lib/inscripciones";
 import { getNavePayment } from "@/lib/nave";
 
 // Webhook de notificaciones de Nave.
@@ -41,15 +41,20 @@ export async function POST(request) {
         console.error("Pago Nave APPROVED sin buyer.user_id: la venta quedará sin usuario asociado:", payment.id);
       }
 
-      // Checkout sin registro (preventa de Personal Trainer): si el pago es de una inscripción, queda pagada.
-      // Va aparte y antes de la venta: un problema acá no tiene que impedir que la venta se registre.
-      const externalId = payment.external_payment_id ?? body.external_payment_id;
-      if (externalId) {
-        try {
-          await Inscripcion.update({ estado: "pagada", payment_id_nave: payment.id }, { where: { external_payment_id: externalId } });
-        } catch (error) {
-          console.error("No se pudo marcar la inscripción como pagada:", externalId, error);
-        }
+      // Checkout sin registro (preventa de Personal Trainer): si el pago es de una inscripción, se asienta ahí.
+      // Solo vale el external_payment_id que devuelve Nave al consultar el pago; el del body de la notificación
+      // no está autenticado. Si esto falla, la venta se registra igual y al final se responde 500 para que Nave
+      // reintente: en el reintento la venta ya existe (constraint única) y se vuelve a intentar la inscripción.
+      let inscripcionFallo = false;
+      try {
+        await confirmarPagoNave({
+          externalPaymentId: payment.external_payment_id,
+          paymentId: payment.id,
+          montos: [transaction.amount, transaction.total_amount],
+        });
+      } catch (error) {
+        inscripcionFallo = true;
+        console.error("No se pudo asentar el pago en la inscripción (Nave va a reintentar):", payment.id, error);
       }
 
       try {
@@ -66,10 +71,11 @@ export async function POST(request) {
         // Idempotencia: Nave puede notificar el mismo pago varias veces (incluso en paralelo).
         // La constraint única de payment_id_nave evita el duplicado de forma atómica; si salta,
         // la venta ya estaba registrada y lo tratamos como éxito.
-        if (error?.name === "SequelizeUniqueConstraintError") {
-          return Response.json({ success: true });
-        }
-        throw error;
+        if (error?.name !== "SequelizeUniqueConstraintError") throw error;
+      }
+
+      if (inscripcionFallo) {
+        return Response.json({ success: false }, { status: 500 });
       }
     }
 

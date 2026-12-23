@@ -1,7 +1,7 @@
 import { Montserrat } from "next/font/google";
 import { notFound } from "next/navigation";
 import Inscripcion from "@/models/Inscripcion";
-import { datosTransferencia } from "@/lib/comprobantes";
+import { ADMITE_COMPROBANTE, datosTransferencia } from "@/lib/comprobantes";
 import { MENSAJES, WHATSAPP } from "../../_components/datos";
 import { MEDIOS, PLANES, PRECIOS, pesos } from "../../_components/precios";
 import Comprobante from "./comprobante";
@@ -35,13 +35,15 @@ export default async function Seguimiento({ params }) {
   const hoy = pesos(Number(i.monto_hoy));
   const cuenta = datosTransferencia();
   const transferencia = i.medio === "transferencia";
-  const puedeSubir = transferencia && i.estado !== "pagada";
+  const puedeSubir = transferencia && ADMITE_COMPROBANTE.includes(i.estado);
   const whatsapp = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`${MENSAJES.asesor}\nInscripción: ${i.nombre} ${i.apellido} · ${i.sede_nombre}`)}`;
 
   const aviso = {
     pagada: ["¡Listo! Tu inscripción está confirmada", "Te vamos a escribir por WhatsApp para darte acceso al campus virtual."],
     comprobante_recibido: ["Recibimos tu comprobante", "Lo revisamos y te confirmamos el cupo por WhatsApp. Si te equivocaste de archivo, podés subir otro."],
     rechazada: ["No pudimos validar tu comprobante", "Subí uno nuevo o escribinos por WhatsApp para resolverlo."],
+    pago_a_revisar: ["Estamos revisando tu pago", "Recibimos un pago, pero necesitamos verificarlo. Te escribimos por WhatsApp para confirmarte el cupo."],
+    pago_no_iniciado: ["No se pudo iniciar el pago", "El pago con tarjeta no llegó a empezar y no se te cobró nada. Volvé a la página del curso para inscribirte de nuevo o escribinos por WhatsApp."],
     pendiente_pago: transferencia
       ? ["Falta un paso: transferí y subí el comprobante", "Tu cupo queda reservado cuando recibimos el comprobante."]
       : ["Estamos confirmando tu pago", "Si ya pagaste en Nave, la confirmación puede tardar unos minutos: volvé a cargar esta página. Si no llegaste a pagar, escribinos y lo resolvemos."],
