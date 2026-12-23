@@ -12,7 +12,7 @@ const textoPuerta = "mt-1.5 text-[15px] font-medium leading-[1.55]";
 
 /**
  * 9 · Todavía lo estás pensando? Dos puertas: inscribirse (va a la página del curso de Personal Trainer) o hablar con un asesor,
- * y el stream de lanzamiento (su landing todavía no existe: "Próximamente" hasta que STREAM_HREF tenga la URL).
+ * y el stream de lanzamiento (lleva a su landing, STREAM_HREF; sin URL, el botón dice "Próximamente").
  */
 export default function Todavia() {
   return (
