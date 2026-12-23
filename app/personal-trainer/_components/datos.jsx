@@ -4,9 +4,11 @@
  * + los cambios del doc "cambios web idaclass", pestaña "Mods. landing compra" (17/12/2026).
  * Cambios respecto del demo:
  *  - WhatsApp: el número de asesores de IdaClass, no el de la demo.
- *  - "Inscribirme ahora" va al checkout del sitio (Nave) con la sede elegida, no a WhatsApp (ver linkInscripcion).
+ *  - "Inscribirme ahora" va al checkout de la preventa (/personal-trainer/inscripcion) con la sede elegida, no a WhatsApp.
  *  - Sin los recuadros "se completa con el equipo" ni los "a confirmar" del demo.
  */
+
+import { PRECIOS, pesos } from "./precios";
 
 export const WHATSAPP = "5491152594355";
 
@@ -14,35 +16,20 @@ export const MENSAJES = {
   asesor: "Hola, quiero hablar con un asesor por el curso de Personal Trainer. Vi la web.",
 };
 
-// BLOQUE DE COMPRA. Precios, cuotas e inicio se cambian solo acá (también los usa la pregunta de medios de pago).
+// BLOQUE DE COMPRA. Los montos salen de ./precios.js (los mismos que cobra el checkout); acá solo los textos.
+const base = PRECIOS.lista * (1 - PRECIOS.descuento / 100);
 export const COMPRA = {
-  etiqueta: "Pre Venta exclusiva 2027",
-  lista: "$ 1.120.000", // precio de lista: va tachado
-  descuento: "-25% OFF",
-  cuotas: 7,
-  cuota: "$120.000",
-  precio: "$840.000",
+  etiqueta: "Preventa 2027 · Etapa 1",
+  lista: pesos(PRECIOS.lista), // precio de lista: va tachado
+  descuento: `${PRECIOS.descuento}% OFF`,
+  cuotas: PRECIOS.cuotas,
+  cuota: pesos(base / PRECIOS.cuotas),
+  precio: pesos(base),
   inicio: "Abril 2027",
-  cupos: "Cupos limitados",
-  modalidad: "Presencial",
-  certificado: "Incluido, con QR",
-  garantias: ["Pago seguro con Nave", "Botón de arrepentimiento"],
 };
 
-/**
- * A dónde lleva "Inscribirme ahora" con una sede elegida: el checkout del sitio (app/checkout), el mismo que usa
- * la página del curso para la modalidad presencial. El monto lo calcula el checkout desde la base
- * (precio_presencial con 25 % y las cuotas del curso): tiene que coincidir con COMPRA.
- */
-export function linkInscripcion(sede) {
-  const params = new URLSearchParams({
-    modalidad: "PRESENCIAL",
-    sede: `${sede.gimnasio} (${sede.lugar})`,
-    nombre: "Personal Trainer",
-    tipo: "CURSO DE FORMACION",
-  });
-  return `/checkout?${params}`;
-}
+/** A dónde lleva "Inscribirme ahora" con una sede elegida: el checkout de la preventa, sin registro. */
+export const linkInscripcion = (sede) => `/personal-trainer/inscripcion?sede=${sede.id}`;
 
 // Filtro del desplegable de sedes, en el orden que pidió Operaciones.
 export const ZONAS = [
@@ -221,6 +208,6 @@ export const PREGUNTAS = [
   },
   {
     p: "¿Cuáles son los medios de pago?",
-    r: `Pago seguro a través de Nave: ${COMPRA.cuotas} cuotas de ${COMPRA.cuota} sin interés u ${COMPRA.precio} en un solo pago (25% de descuento aplicado).`,
+    r: `Por transferencia: ${COMPRA.cuotas} cuotas de ${COMPRA.cuota} sin interés u ${COMPRA.precio} en un solo pago (${PRECIOS.descuento}% de descuento aplicado). Si te inscribís hasta el ${PRECIOS.beneficio.hasta}, además la primera cuota queda a mitad de precio: el curso completo te sale ${pesos(base - (base / PRECIOS.cuotas) * PRECIOS.beneficio.primeraCuota)}, en cuotas o en un pago. También podés pagar con tarjeta a través de Nave, con un ${Math.round(PRECIOS.recargoTarjeta * 100)}% de recargo.`,
   },
 ];

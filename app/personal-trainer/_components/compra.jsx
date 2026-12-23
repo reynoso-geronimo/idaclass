@@ -1,25 +1,29 @@
 "use client";
 
 import { createContext, useContext, useEffect, useId, useMemo, useState } from "react";
-import { ChevronDown, Clock, MapPin } from "lucide-react";
+import { ChevronDown, Clock, Gift, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BotonHome, IconoWhatsApp } from "@/app/(home)/_components/ui";
 import { COMPRA, MENSAJES, SEDES, WHATSAPP, ZONAS, linkInscripcion } from "./datos";
+import { PRECIOS, beneficioVigente, calcular, pesos } from "./precios";
 
 /**
  * El bloque de compra (va dos veces: portada y después del diploma) y su estado compartido:
  * la zona y la sede elegidas son una sola para toda la página y se guardan en sessionStorage.
- *  - "Inscribirme ahora" del bloque: con sede elegida va al checkout; sin sede, pide elegirla.
+ *  - "Inscribirme ahora" del bloque: con sede elegida va al checkout de la preventa; sin sede, pide elegirla.
+ *  - Vende la cuota por transferencia; el beneficio de la primera cuota va aparte, en verde, y se apaga solo al vencer.
  *  - "Inscribirme ahora" de afuera (BotonIrCompra): lleva al bloque de compra más cercano.
  *  - Los WhatsApp del asesor suman la sede elegida.
  */
 
-const CompraContext = createContext({ zona: "", sede: "", elegirZona: () => {}, elegirSede: () => {} });
+const CompraContext = createContext({ zona: "", sede: "", conBeneficio: true, elegirZona: () => {}, elegirSede: () => {} });
 const CLAVE = "ida-pt-sede";
 
-export function CompraProvider({ children }) {
+/** `beneficioInicial`: si el beneficio de la primera cuota valía cuando el servidor armó la página. */
+export function CompraProvider({ children, beneficioInicial = true }) {
   const [zona, setZona] = useState("");
   const [sede, setSede] = useState("");
+  const conBeneficio = useBeneficio(0, beneficioInicial);
 
   useEffect(() => {
     try {
@@ -47,11 +51,34 @@ export function CompraProvider({ children }) {
     guardar(id);
   };
 
-  return <CompraContext.Provider value={{ zona, sede, elegirZona, elegirSede }}>{children}</CompraContext.Provider>;
+  return <CompraContext.Provider value={{ zona, sede, conBeneficio, elegirZona, elegirSede }}>{children}</CompraContext.Provider>;
 }
 
 export const useCompra = () => useContext(CompraContext);
-const nombreSede = (s) => `${s.gimnasio} · ${s.lugar}`;
+
+/**
+ * ¿Sigue vigente el beneficio de la primera cuota? Depende de la hora.
+ *  - `inicial`: lo que valía cuando el servidor armó la página. Es lo que sale en el HTML, así que sin JavaScript
+ *    (o antes de que cargue) no se muestra una promo vencida.
+ *  - Después lo decide el navegador y lo vuelve a mirar cada 15 s y al volver a la pestaña: una página abierta
+ *    cuando vence deja de mostrarlo sola.
+ *  - `desfase` corrige el reloj del dispositivo con la hora del servidor (ms).
+ */
+export function useBeneficio(desfase = 0, inicial = true) {
+  const [vigente, setVigente] = useState(inicial);
+  useEffect(() => {
+    const mirar = () => setVigente(beneficioVigente(Date.now() + desfase));
+    mirar();
+    const reloj = setInterval(mirar, 15000);
+    document.addEventListener("visibilitychange", mirar);
+    return () => {
+      clearInterval(reloj);
+      document.removeEventListener("visibilitychange", mirar);
+    };
+  }, [desfase]);
+  return vigente;
+}
+export const nombreSede = (s) => `${s.gimnasio} · ${s.lugar}`;
 
 export function linkAsesor(sedeId) {
   const s = SEDES.find((x) => x.id === sedeId);
@@ -100,7 +127,7 @@ export function BotonIrCompra({ children = "Inscribirme ahora", ...props }) {
 const campo =
   "h-[52px] w-full appearance-none rounded-xl border border-[rgb(11_34_51/0.18)] bg-white pl-4 pr-11 text-[15px] font-medium text-home-fondo outline-none transition focus-visible:border-home-celeste focus-visible:ring-2 focus-visible:ring-home-celeste/40 disabled:bg-home-luz disabled:text-home-tinta/70";
 
-function Selector({ id, value, onChange, disabled, invalido, children }) {
+export function Selector({ id, value, onChange, disabled, invalido, children }) {
   return (
     <div className="relative">
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled} aria-invalid={invalido || undefined} className={cn(campo, invalido && "border-[#E8590C] ring-2 ring-[#E8590C]/30")}>
@@ -113,12 +140,15 @@ function Selector({ id, value, onChange, disabled, invalido, children }) {
 
 /** El bloque de compra. `n` = 1 en la portada (id="comprar"), 2 después del diploma. */
 export default function BloqueCompra({ n = 1, className }) {
-  const { zona, sede, elegirZona, elegirSede } = useCompra();
+  const { zona, sede, conBeneficio, elegirZona, elegirSede } = useCompra();
   const [falta, setFalta] = useState(false);
   const uid = useId();
   const sedesZona = useMemo(() => SEDES.filter((s) => s.zona === zona), [zona]);
   const elegida = SEDES.find((s) => s.id === sede);
   const sinSedes = zona && sedesZona.length === 0;
+  const ahora = conBeneficio ? 0 : PRECIOS.beneficio.fin;
+  const transferencia = calcular({ medio: "transferencia", ahora });
+  const tarjeta = calcular({ medio: "tarjeta", ahora });
 
   useEffect(() => {
     if (sede) setFalta(false);
@@ -147,39 +177,36 @@ export default function BloqueCompra({ n = 1, className }) {
         <span>
           Precio de lista <s>{COMPRA.lista}</s>
         </span>
-        <span className="rounded-full bg-[#F76707] px-2.5 py-1 text-[13px] font-bold leading-none text-white shadow-[0_6px_14px_-6px_rgb(247_103_7/0.8)]">{COMPRA.descuento}</span>
+        <span className="rounded-md bg-[#FFE8D6] px-2 py-1 text-[13px] font-bold leading-none text-[#C2410C]">{COMPRA.descuento}</span>
       </p>
-      <p className="mt-2 text-[length:clamp(30px,7.6vw,40px)] font-bold leading-[1.05] tracking-[-0.03em] tabular-nums lg:text-[42px]">
-        {COMPRA.cuotas} cuotas de {COMPRA.cuota}{" "}
-        <span className="whitespace-nowrap text-[15px] font-medium tracking-normal text-home-tinta">sin interés</span>
-      </p>
-      <p className="mt-1.5 text-[17px] font-medium text-home-tinta">
-        u <b className="font-bold text-home-fondo">{COMPRA.precio}</b> en un pago
+      <p className="mt-4 text-[20px] font-bold leading-none">{COMPRA.cuotas} cuotas de</p>
+      <p className="mt-1 text-[length:clamp(46px,13vw,60px)] font-bold leading-[1.05] tracking-[-0.03em] tabular-nums">{COMPRA.cuota}</p>
+      <p className="mt-1.5 text-[14px] font-medium text-home-tinta">
+        Por transferencia · {conBeneficio ? "Precio de preventa" : "Total"} {COMPRA.precio}
       </p>
 
-      <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-[rgb(11_34_51/0.1)] py-4 text-[14px] font-medium">
-        <li>
-          <span className="block text-[12px] text-home-tinta">Inicio</span>
-          <span className="font-bold">{COMPRA.inicio}</span>
-        </li>
-        <li className="self-center justify-self-start rounded-full border border-home-celeste-hondo px-3 py-1 text-[12px] font-bold text-home-celeste-hondo">{COMPRA.cupos}</li>
-        <li>
-          <span className="block text-[12px] text-home-tinta">Modalidad</span>
-          <span className="font-bold">{COMPRA.modalidad}</span>
-        </li>
-        <li>
-          <span className="block text-[12px] text-home-tinta">Certificado</span>
-          <span className="font-bold">{COMPRA.certificado}</span>
-        </li>
-      </ul>
+      {conBeneficio && (
+        <div className="mt-5 grid grid-cols-[22px_minmax(0,1fr)] gap-x-2.5 rounded-xl border border-dashed border-[#2F9E44] bg-[#EBFBEE] p-3.5 text-[15px] font-medium leading-[1.4] text-[#1E6B30]">
+          <Gift aria-hidden="true" className="mt-0.5 size-5" />
+          <p>
+            <b className="block font-bold">Inscribite hasta el {PRECIOS.beneficio.hasta}</b>
+            Tu primera cuota queda en {pesos(transferencia.primera)} en vez de {pesos(transferencia.cuota)}: el curso completo te sale{" "}
+            <b className="font-bold">{pesos(transferencia.total)}</b>
+          </p>
+        </div>
+      )}
+      <p className="mt-3 text-[14px] font-medium text-home-tinta">
+        <b className="font-bold text-home-fondo">Con tarjeta:</b>{" "}
+        {conBeneficio ? `1ª cuota ${pesos(tarjeta.primera)} y luego ${pesos(tarjeta.cuota)}` : `${COMPRA.cuotas} cuotas de ${pesos(tarjeta.cuota)}`}
+      </p>
 
-      <fieldset className="mt-5 grid gap-2.5">
-        <legend className="mb-2 text-[15px] font-bold">Elegí tu sede</legend>
+      <fieldset className="mt-5 grid gap-2.5 border-t border-[rgb(11_34_51/0.1)] pt-5">
+        <legend className="sr-only">Elegí tu sede</legend>
         <label htmlFor={`${uid}-zona`} className="sr-only">
           Zona
         </label>
         <Selector id={`${uid}-zona`} value={zona} onChange={elegirZona} invalido={falta && !zona}>
-          <option value="">Zona: seleccioná una opción</option>
+          <option value="">Elegí tu zona</option>
           {ZONAS.map((z) => (
             <option key={z.id} value={z.id}>
               {z.nombre}
@@ -190,7 +217,7 @@ export default function BloqueCompra({ n = 1, className }) {
           Sede
         </label>
         <Selector id={`${uid}-sede`} value={sede} onChange={elegirSede} disabled={!zona || sinSedes} invalido={falta && !!zona && !sinSedes && !sede}>
-          <option value="">{!zona ? "Sede: primero elegí la zona" : sinSedes ? "Sin sedes confirmadas en esta zona" : "Sede: seleccioná una opción"}</option>
+          <option value="">{!zona ? "Primero elegí la zona" : sinSedes ? "Sin sedes confirmadas en esta zona" : "Elegí tu sede"}</option>
           {sedesZona.map((s) => (
             <option key={s.id} value={s.id}>
               {nombreSede(s)}
@@ -234,16 +261,9 @@ export default function BloqueCompra({ n = 1, className }) {
         <BotonHome href={elegida ? linkInscripcion(elegida) : "#comprar"} onClick={inscribirme} brillo={n === 1} className="w-full">
           Inscribirme ahora
         </BotonHome>
-        <BotonAsesor className="w-full" />
+        {sinSedes && <BotonAsesor className="w-full" />}
       </div>
-
-      <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[12px] font-medium text-home-tinta">
-        {COMPRA.garantias.map((g) => (
-          <li key={g} className="flex items-center gap-1.5 before:size-1 before:rounded-full before:bg-home-celeste-hondo before:content-['']">
-            {g}
-          </li>
-        ))}
-      </ul>
+      <p className="mt-3 text-center text-[12px] font-medium text-home-tinta">Inicio {COMPRA.inicio.toLowerCase()} · Cupos limitados por sede</p>
     </div>
   );
 }
