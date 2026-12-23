@@ -2,6 +2,7 @@ import { Montserrat } from "next/font/google";
 import { CompraProvider } from "./_components/compra";
 import BarraFija from "./_components/barra-fija";
 import Graduados from "./_components/graduados";
+import { beneficioVigente } from "./_components/precios";
 import Programa from "./_components/programa";
 import { Aprender, Certificados, Cierre, Cursar, Dudas, EquipoDocente, Inscripcion, Portada, Testimonios } from "./_components/secciones";
 
@@ -25,9 +26,14 @@ export const metadata = {
     "Convertite en Personal Trainer con IdaClass: cursada presencial en tu gimnasio sede, 4 certificados y aval internacional. Preventa 2027 en 7 cuotas sin interés.",
 };
 
+// La página se sirve ya armada y se vuelve a armar, como mucho, cada 5 minutos. Hace falta por el beneficio de la
+// primera cuota: el HTML dice si vale o no según la hora del servidor, y así deja de anunciarlo a los pocos
+// minutos de vencer aunque el visitante no tenga JavaScript (con JavaScript se apaga en el momento, compra.jsx).
+export const revalidate = 300;
+
 export default function PersonalTrainer() {
   return (
-    <CompraProvider>
+    <CompraProvider beneficioInicial={beneficioVigente()}>
       <main className={`${montserrat.className} flex flex-col bg-home-luz text-home-tinta antialiased [font-synthesis:none]`}>
         <Portada />
         <Aprender />

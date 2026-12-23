@@ -61,7 +61,10 @@ function Fila({ f, pagina }) {
       <td className="whitespace-nowrap px-3 py-2">{pesos(f.monto_total)}</td>
       <td className="px-3 py-2">
         <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${color[f.estado] || ""}`}>{ESTADOS[f.estado] || f.estado}</span>
-        {f.payment_id_nave && <span className="mt-1 block break-all text-xs text-gray-500">Nave: {f.payment_id_nave}</span>}
+        {/* Para ubicar el pago en Nave: la referencia la genera el checkout y viaja con el pago (external_payment_id);
+            el id de Nave aparece recién cuando llega su aviso. */}
+        {!transferencia && f.external_payment_id && <span className="mt-1 block break-all text-xs text-gray-500">Ref. del pago: {f.external_payment_id}</span>}
+        {f.payment_id_nave && <span className="mt-1 block break-all text-xs text-gray-500">Id en Nave: {f.payment_id_nave}</span>}
         {f.revisado_por && (
           <span className="mt-1 block text-xs text-gray-500">
             {f.revisado_por}
@@ -86,8 +89,9 @@ function Fila({ f, pagina }) {
           <form action={revisarInscripcion} className="flex gap-2">
             <input type="hidden" name="id" value={f.id} />
             <input type="hidden" name="pagina" value={pagina} />
-            {/* La decisión vale solo para este comprobante: si cambió, el servidor no aplica nada. */}
+            {/* La decisión vale solo para este comprobante y este estado: si alguno cambió, el servidor no aplica nada. */}
             <input type="hidden" name="comprobante" value={f.comprobante_archivo} />
+            <input type="hidden" name="estado" value={f.estado} />
             <button name="decision" value="aprobar" className={`${boton} bg-green-700`}>
               Aprobar
             </button>
@@ -107,7 +111,7 @@ function Fila({ f, pagina }) {
               Confirmar pago
             </button>
             <span className="mt-1 block max-w-[220px] text-xs text-gray-500">
-              {f.estado === "pago_a_revisar" ? "Nave aprobó un pago que no coincide con el monto esperado." : "Solo si Nave no lo confirmó solo."} Verificalo en Nave antes.
+              {f.estado === "pago_a_revisar" ? "Nave aprobó un pago que no coincide con el monto esperado." : "Solo si Nave no lo confirmó solo."} Buscalo en Nave por la referencia del pago antes de confirmar.
             </span>
           </form>
         )}
@@ -152,7 +156,8 @@ export default async function Inscripciones({ searchParams }) {
   const pedida = Math.max(1, Math.floor(Number(q.pagina)) || 1);
 
   const [pendientes, total] = await Promise.all([
-    Inscripcion.findAll({ where: { estado: PARA_REVISAR }, order: [["comprobante_subido_at", "ASC"], ["id", "ASC"]] }),
+    // Por orden de llegada a la cola (a_revisar_desde), sea comprobante o pago con tarjeta.
+    Inscripcion.findAll({ where: { estado: PARA_REVISAR }, order: [["a_revisar_desde", "ASC"], ["id", "ASC"]] }),
     Inscripcion.count(),
   ]);
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
@@ -164,7 +169,7 @@ export default async function Inscripciones({ searchParams }) {
     q.aviso === "ok"
       ? ["border-green-300 bg-green-50 text-green-900", `Listo: se guardó la decisión sobre la inscripción #${Number(q.id) || ""}.`]
       : q.aviso === "conflicto"
-        ? ["border-amber-400 bg-amber-50 text-amber-900", `No se aplicó nada a la inscripción #${Number(q.id) || ""}: cambió mientras la revisabas (por ejemplo, el alumno subió otro comprobante). Mirala de nuevo acá abajo.`]
+        ? ["border-amber-400 bg-amber-50 text-amber-900", `No se aplicó nada a la inscripción #${Number(q.id) || ""}: cambió mientras la revisabas (el alumno subió otro comprobante o alguien más ya decidió). Mirala de nuevo acá abajo.`]
         : null;
 
   return (

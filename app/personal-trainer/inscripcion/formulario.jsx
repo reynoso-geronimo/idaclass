@@ -59,7 +59,11 @@ const Renglon = ({ children, monto, className }) => (
   </div>
 );
 
-export default function Formulario({ sedeInicial }) {
+// Identificador de un envío del formulario (UUID). randomUUID no existe en páginas sin https: ahí se arma a mano.
+const nuevoEnvio = () =>
+  crypto.randomUUID?.() ?? "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
+
+export default function Formulario({ sedeInicial, beneficioInicial = true }) {
   const uid = useId();
   const inicial = SEDES.find((s) => s.id === sedeInicial);
   const [zona, setZona] = useState(inicial?.zona || "");
@@ -73,13 +77,18 @@ export default function Formulario({ sedeInicial }) {
   // Hasta que la página no está lista para enviar por JavaScript, el botón queda deshabilitado: un envío nativo
   // del formulario mandaría nombre, email, teléfono y DNI en la URL.
   const [listo, setListo] = useState(false);
-  useEffect(() => setListo(true), []);
-  // El beneficio depende de la hora. La pantalla lo decide sola (y lo apaga cuando vence), pero la que manda es
-  // la hora del servidor: si al enviar no coinciden, el servidor devuelve su hora y se corrige con `desfase`.
+  // Identifica este envío. Se repite en cada reintento (respuesta perdida, error, cambio de medio de pago) para
+  // que el servidor encuentre la misma inscripción y no cree otra; se renueva recién cuando el envío salió bien.
+  const [envio, setEnvio] = useState("");
+  useEffect(() => {
+    setEnvio(nuevoEnvio());
+    setListo(true);
+  }, []);
+  // El beneficio depende de la hora. La página llega con lo que valía en el servidor (beneficioInicial) y la
+  // pantalla lo apaga sola cuando vence, pero la que manda es la hora del servidor: si al enviar no coinciden,
+  // el servidor devuelve su hora y se corrige con `desfase`.
   const [desfase, setDesfase] = useState(0);
-  const conBeneficio = useBeneficio(desfase);
-  // Inscripción anterior cuyo pago con tarjeta no se pudo iniciar: el próximo intento la reutiliza.
-  const [reintento, setReintento] = useState("");
+  const conBeneficio = useBeneficio(desfase, beneficioInicial);
 
   const sedesZona = useMemo(() => SEDES.filter((s) => s.zona === zona), [zona]);
   const elegida = SEDES.find((s) => s.id === sede);
@@ -94,15 +103,16 @@ export default function Formulario({ sedeInicial }) {
     iniciar(async () => {
       let r;
       try {
-        r = await crearInscripcion({ ...f, sede, medio, plan, hoyMostrado: c.hoy, reintento });
+        r = await crearInscripcion({ ...f, sede, medio, plan, hoyMostrado: c.hoy, envio });
       } catch {
         r = { ok: false, error: "No pudimos procesar la inscripción. Probá de nuevo en unos minutos." };
       }
       if (r.ok) {
+        // Este envío terminó: si la persona vuelve atrás y se inscribe otra vez, es una inscripción nueva.
+        setEnvio(nuevoEnvio());
         window.location.assign(r.ir);
         return;
       }
-      if (r.reintento) setReintento(r.reintento);
       if (r.cambio) {
         // El monto que se veía ya no vale: se actualiza con la hora del servidor y la persona confirma de nuevo.
         setDesfase(r.cambio.ahora - Date.now());
@@ -162,7 +172,7 @@ export default function Formulario({ sedeInicial }) {
             <Campo nombre="email" etiqueta="Email" type="email" inputMode="email" autoComplete="email" error={campos.email} />
           </div>
           <Campo nombre="telefono" etiqueta="WhatsApp" type="tel" inputMode="tel" autoComplete="tel" placeholder="11 2345 6789" error={campos.telefono} />
-          <Campo nombre="dni" etiqueta="DNI" inputMode="numeric" error={campos.dni} />
+          <Campo nombre="dni" etiqueta="DNI" inputMode="numeric" placeholder="Solo números" error={campos.dni} />
         </div>
         {/* Campo trampa para bots: fuera de la vista y del teclado. */}
         <div aria-hidden="true" className="absolute left-[-9999px] h-0 overflow-hidden">

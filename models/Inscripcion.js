@@ -5,11 +5,15 @@ import sequelize from "../lib/sequelize.js";
  * Inscripción a un curso hecha sin cuenta (preventa 2027 de Personal Trainer). Se crea al enviar el checkout
  * y guarda lo que se eligió y lo que hay que pagar; el pago llega después (Nave o comprobante de transferencia).
  * `token` es el identificador público: va en la URL de seguimiento, donde se sube el comprobante.
+ * `envio_id` identifica el envío del formulario (lo genera el navegador y es único): si la respuesta se pierde y
+ * la persona vuelve a enviar, se encuentra la misma inscripción en vez de crear otra.
  * Estados:
  *  - transferencia: pendiente_pago -> comprobante_recibido -> pagada | rechazada (rechazada admite otro comprobante)
- *  - tarjeta: pendiente_pago -> pagada cuando Nave avisa el pago; pago_no_iniciado si Nave no pudo crear el pago
- *    (el checkout la reutiliza al reintentar); pago_a_revisar si Nave aprobó un pago que no coincide con lo esperado.
- * La tabla se crea con scripts/migrate-inscripciones.mjs.
+ *  - tarjeta: pago_no_iniciado mientras no hay link de pago de Nave (o si Nave no pudo crearlo; el checkout la
+ *    reutiliza al reintentar) -> pendiente_pago con el link (`checkout_url`) -> pagada cuando Nave avisa el pago;
+ *    pago_a_revisar si Nave aprobó un pago que no coincide con lo esperado.
+ * `a_revisar_desde`: cuándo entró a la cola de revisión del backoffice (comprobante recibido o pago a revisar).
+ * La tabla se crea y se actualiza con scripts/migrate-inscripciones.mjs.
  */
 export const ESTADOS = {
   pendiente_pago: "Pendiente de pago",
@@ -25,6 +29,7 @@ const Inscripcion = sequelize.define(
   {
     id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
     token: { type: DataTypes.STRING(36), allowNull: false, unique: true },
+    envio_id: { type: DataTypes.STRING(36), unique: true },
     curso: { type: DataTypes.STRING(120), allowNull: false },
     sede_id: { type: DataTypes.STRING(80), allowNull: false },
     sede_nombre: { type: DataTypes.STRING(160), allowNull: false },
@@ -42,6 +47,8 @@ const Inscripcion = sequelize.define(
     estado: { type: DataTypes.STRING(30), allowNull: false, defaultValue: "pendiente_pago" },
     external_payment_id: { type: DataTypes.STRING(36) },
     payment_id_nave: { type: DataTypes.STRING(255) },
+    checkout_url: { type: DataTypes.STRING(600) },
+    a_revisar_desde: { type: DataTypes.DATE },
     comprobante_archivo: { type: DataTypes.STRING(255) },
     comprobante_tipo: { type: DataTypes.STRING(60) },
     comprobante_subido_at: { type: DataTypes.DATE },

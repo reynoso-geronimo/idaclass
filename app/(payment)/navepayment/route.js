@@ -1,6 +1,7 @@
 import Venta from "@/models/Venta";
 import { confirmarPagoNave } from "@/lib/inscripciones";
 import { getNavePayment } from "@/lib/nave";
+import { registrarError } from "@/lib/registro";
 
 // Webhook de notificaciones de Nave.
 // Nave envía un POST cada vez que un pago cambia de estado con el body:
@@ -43,18 +44,20 @@ export async function POST(request) {
 
       // Checkout sin registro (preventa de Personal Trainer): si el pago es de una inscripción, se asienta ahí.
       // Solo vale el external_payment_id que devuelve Nave al consultar el pago; el del body de la notificación
-      // no está autenticado. Si esto falla, la venta se registra igual y al final se responde 500 para que Nave
-      // reintente: en el reintento la venta ya existe (constraint única) y se vuelve a intentar la inscripción.
+      // no está autenticado. La inscripción se confirma por el importe del pago (amount), no por el total con
+      // intereses (total_amount). Si esto falla, la venta se registra igual y al final se responde 500 para que
+      // Nave reintente: en el reintento la venta ya existe (constraint única) y se vuelve a intentar la inscripción.
       let inscripcionFallo = false;
       try {
         await confirmarPagoNave({
           externalPaymentId: payment.external_payment_id,
           paymentId: payment.id,
-          montos: [transaction.amount, transaction.total_amount],
+          principal: transaction.amount,
+          total: transaction.total_amount,
         });
       } catch (error) {
         inscripcionFallo = true;
-        console.error("No se pudo asentar el pago en la inscripción (Nave va a reintentar):", payment.id, error);
+        registrarError("nave.inscripcion", error, { pago: payment.id });
       }
 
       try {

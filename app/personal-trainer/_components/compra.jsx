@@ -16,12 +16,14 @@ import { PRECIOS, beneficioVigente, calcular, pesos } from "./precios";
  *  - Los WhatsApp del asesor suman la sede elegida.
  */
 
-const CompraContext = createContext({ zona: "", sede: "", elegirZona: () => {}, elegirSede: () => {} });
+const CompraContext = createContext({ zona: "", sede: "", conBeneficio: true, elegirZona: () => {}, elegirSede: () => {} });
 const CLAVE = "ida-pt-sede";
 
-export function CompraProvider({ children }) {
+/** `beneficioInicial`: si el beneficio de la primera cuota valía cuando el servidor armó la página. */
+export function CompraProvider({ children, beneficioInicial = true }) {
   const [zona, setZona] = useState("");
   const [sede, setSede] = useState("");
+  const conBeneficio = useBeneficio(0, beneficioInicial);
 
   useEffect(() => {
     try {
@@ -49,18 +51,21 @@ export function CompraProvider({ children }) {
     guardar(id);
   };
 
-  return <CompraContext.Provider value={{ zona, sede, elegirZona, elegirSede }}>{children}</CompraContext.Provider>;
+  return <CompraContext.Provider value={{ zona, sede, conBeneficio, elegirZona, elegirSede }}>{children}</CompraContext.Provider>;
 }
 
 export const useCompra = () => useContext(CompraContext);
 
 /**
- * ¿Sigue vigente el beneficio de la primera cuota? Depende de la hora, así que se decide en el navegador (la página
- * puede venir de caché) y se vuelve a mirar cada 15 s y al volver a la pestaña: una página abierta cuando vence
- * deja de mostrarlo sola. `desfase` corrige el reloj del dispositivo con la hora del servidor (ms).
+ * ¿Sigue vigente el beneficio de la primera cuota? Depende de la hora.
+ *  - `inicial`: lo que valía cuando el servidor armó la página. Es lo que sale en el HTML, así que sin JavaScript
+ *    (o antes de que cargue) no se muestra una promo vencida.
+ *  - Después lo decide el navegador y lo vuelve a mirar cada 15 s y al volver a la pestaña: una página abierta
+ *    cuando vence deja de mostrarlo sola.
+ *  - `desfase` corrige el reloj del dispositivo con la hora del servidor (ms).
  */
-export function useBeneficio(desfase = 0) {
-  const [vigente, setVigente] = useState(true);
+export function useBeneficio(desfase = 0, inicial = true) {
+  const [vigente, setVigente] = useState(inicial);
   useEffect(() => {
     const mirar = () => setVigente(beneficioVigente(Date.now() + desfase));
     mirar();
@@ -135,13 +140,12 @@ export function Selector({ id, value, onChange, disabled, invalido, children }) 
 
 /** El bloque de compra. `n` = 1 en la portada (id="comprar"), 2 después del diploma. */
 export default function BloqueCompra({ n = 1, className }) {
-  const { zona, sede, elegirZona, elegirSede } = useCompra();
+  const { zona, sede, conBeneficio, elegirZona, elegirSede } = useCompra();
   const [falta, setFalta] = useState(false);
   const uid = useId();
   const sedesZona = useMemo(() => SEDES.filter((s) => s.zona === zona), [zona]);
   const elegida = SEDES.find((s) => s.id === sede);
   const sinSedes = zona && sedesZona.length === 0;
-  const conBeneficio = useBeneficio();
   const ahora = conBeneficio ? 0 : PRECIOS.beneficio.fin;
   const transferencia = calcular({ medio: "transferencia", ahora });
   const tarjeta = calcular({ medio: "tarjeta", ahora });
