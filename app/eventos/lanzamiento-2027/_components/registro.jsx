@@ -10,10 +10,10 @@ import { EVENTO, FECHA, INSTAGRAM } from "./datos";
 
 /**
  * Tarjeta "Reservá tu lugar gratis" de la portada (todos los botones de la página llevan acá, a #registro).
- * Guarda en el mismo registro que las demás landings de eventos (components/landing-evento/sections/register-form.jsx):
- * /api/registro-evento recibe { nombre, apellido, email, telefono } y lo guarda en la tabla registros_evento.
- * Por eso el diseño cambia en dos cosas: nombre y apellido van por separado, y no se piden país, ciudad ni perfil
- * (esa tabla no los guarda; el país sale del prefijo del WhatsApp).
+ * Operaciones pidió que el formulario sea el mismo que el de las landings de eventos anteriores
+ * (components/landing-evento/sections/register-form.jsx): nombre, apellido, email y WhatsApp, en ese orden, en lugar de los
+ * campos del diseño (nombre y apellido juntos, país, ciudad y perfil). Guarda igual que ellas: /api/registro-evento recibe
+ * { nombre, apellido, email, telefono } y lo guarda en la tabla registros_evento.
  */
 
 const ENDPOINT = "/api/registro-evento";
@@ -22,14 +22,14 @@ const FUENTE = "stream-lanzamiento-2027"; // para los eventos de GTM (dataLayer)
 const esquema = z.object({
   nombre: z.string().trim().min(2, "Ingresá al menos 2 caracteres"),
   apellido: z.string().trim().min(2, "Ingresá al menos 2 caracteres"),
+  email: z.string().trim().email("Ingresá un email válido"),
   // El PhoneInput guarda el número en E.164 (+549…); se valida para que el WhatsApp con el link llegue.
   telefono: z
     .string()
     .min(1, "Ingresá tu número de WhatsApp")
     .refine((v) => isValidPhoneNumber(v), "Ingresá un número de WhatsApp válido"),
-  email: z.string().trim().email("Ingresá un email válido"),
 });
-const CAMPOS = ["nombre", "apellido", "telefono", "email"];
+const CAMPOS = ["nombre", "apellido", "email", "telefono"];
 // Cada input lleva de id el nombre de su campo, como en components/landing-evento: en las páginas de /eventos, GTM lee
 // #nombre, #apellido, #email y el input type="tel" del formulario cuando llega form_submit_success, y manda el contacto
 // a Kommo (vía n8n). Con otros ids, el contacto llega a Kommo sin nombre ni email.
@@ -95,7 +95,7 @@ function Confirmacion() {
 }
 
 export default function Registro() {
-  const [datos, setDatos] = useState({ nombre: "", apellido: "", telefono: "", email: "" });
+  const [datos, setDatos] = useState({ nombre: "", apellido: "", email: "", telefono: "" });
   const [errores, setErrores] = useState({});
   const [estado, setEstado] = useState("listo"); // listo | enviando | enviado
   const [errorEnvio, setErrorEnvio] = useState("");
@@ -173,7 +173,7 @@ export default function Registro() {
                 type="text"
                 autoComplete="given-name"
                 maxLength={100}
-                placeholder="Ej: Martina"
+                placeholder="Tu nombre"
                 value={datos.nombre}
                 onChange={(e) => cambiar("nombre", e.target.value)}
                 className={cn(input, errores.nombre ? "border-red-600" : "border-slate-300")}
@@ -185,13 +185,27 @@ export default function Registro() {
                 type="text"
                 autoComplete="family-name"
                 maxLength={100}
-                placeholder="Ej: Gómez"
+                placeholder="Tu apellido"
                 value={datos.apellido}
                 onChange={(e) => cambiar("apellido", e.target.value)}
                 className={cn(input, errores.apellido ? "border-red-600" : "border-slate-300")}
               />
             </Campo>
           </div>
+
+          <Campo campo="email" etiqueta="Email" error={errores.email}>
+            <input
+              {...props("email")}
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              maxLength={190}
+              placeholder="tu@email.com"
+              value={datos.email}
+              onChange={(e) => cambiar("email", e.target.value)}
+              className={cn(input, errores.email ? "border-red-600" : "border-slate-300")}
+            />
+          </Campo>
 
           <Campo campo="telefono" etiqueta="WhatsApp" error={errores.telefono}>
             <PhoneInput
@@ -206,20 +220,6 @@ export default function Registro() {
                 "[&_button]:h-11 [&_button]:rounded-s-[10px] [&_button]:bg-white [&_input]:h-11 [&_input]:rounded-e-[10px] [&_input]:bg-white [&_input]:text-[15px] [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400",
                 errores.telefono ? "[&_button]:border-red-600 [&_input]:border-red-600" : "[&_button]:border-slate-300 [&_input]:border-slate-300"
               )}
-            />
-          </Campo>
-
-          <Campo campo="email" etiqueta="Email" error={errores.email}>
-            <input
-              {...props("email")}
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              maxLength={190}
-              placeholder="tu@email.com"
-              value={datos.email}
-              onChange={(e) => cambiar("email", e.target.value)}
-              className={cn(input, errores.email ? "border-red-600" : "border-slate-300")}
             />
           </Campo>
 

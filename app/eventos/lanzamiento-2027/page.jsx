@@ -11,8 +11,8 @@ import { Barra, Cierre, Como, Ecosistema, Invitados, Manifiesto, ParaVos, Pie, P
  *
  * Cambios respecto del diseño:
  *  - Logo real de IdaClass Academy (versión para fondo oscuro) en lugar del logotipo de texto, como en /sedes-oficiales.
- *  - El formulario guarda en el mismo registro que las demás landings de eventos (ver ./_components/registro.jsx):
- *    nombre y apellido por separado, WhatsApp y email; sin país, ciudad ni perfil.
+ *  - El formulario es el de las landings de eventos anteriores, como pidió Operaciones (ver ./_components/registro.jsx):
+ *    nombre, apellido, email y WhatsApp, y guarda en el mismo registro; sin país, ciudad ni perfil.
  *  - Sin las preguntas que el diseño dejaba "a confirmar" (plataforma y grabación).
  *  - Logos de gimnasios y fotos de Julio, Rubén e Ignacio: los mismos archivos del home.
  */
