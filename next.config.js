@@ -13,6 +13,19 @@ const nextConfig = {
             },
         ]
     },
+    // El 404 del backoffice: proxy.js marca con esta cabecera los pedidos sin permiso y acá se los manda a una
+    // dirección que no existe.
+    async rewrites() {
+        return {
+            beforeFiles: [
+                {
+                    source: '/backoffice/:path*',
+                    has: [{ type: 'header', key: 'x-sin-permiso' }],
+                    destination: '/no-existe',
+                },
+            ],
+        }
+    },
     images: {
         // Next.js 16 solo permite quality 75 por defecto; el sitio usa quality={100} en varias imágenes.
         qualities: [75, 100],
