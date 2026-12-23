@@ -1,12 +1,14 @@
-import { getAllRegistrosEventoFromDB } from "@/app/actions";
+import { getAcceso, getRegistrosEvento } from "@/lib/backoffice";
 import { DataTable } from "../data-table";
+import Ingreso from "../ingreso";
 import { columns, ExportButton } from "./columns";
 
-export const revalidate = 1;
-
 const page = async () => {
-  const registros = await getAllRegistrosEventoFromDB();
-  
+  const { permitido, email } = await getAcceso();
+  if (!permitido) return <Ingreso email={email} />;
+
+  const registros = await getRegistrosEvento();
+
   return (
     <main>
       <div className="container pt-2">

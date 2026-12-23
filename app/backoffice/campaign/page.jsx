@@ -1,10 +1,12 @@
-import { getAllContactosFromDB } from "@/app/actions";
+import { getAcceso, getContactos } from "@/lib/backoffice";
 import { DataTable } from "../data-table";
+import Ingreso from "../ingreso";
 import { columns, ExportButton } from "./columns";
-export const revalidate = 1;
 const page = async () => {
-  const Contacto = await getAllContactosFromDB();
-  console.log(Contacto);
+  const { permitido, email } = await getAcceso();
+  if (!permitido) return <Ingreso email={email} />;
+
+  const Contacto = await getContactos();
   return (
     <main>
       <div className="container pt-2">

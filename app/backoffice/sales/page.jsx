@@ -1,10 +1,12 @@
-import { getAllVentasFromDB } from "@/app/actions";
+import { getAcceso, getVentas } from "@/lib/backoffice";
 import { DataTable } from "../data-table"
+import Ingreso from "../ingreso";
 import { columns } from "./columns";
-export const revalidate = 1
 const page =async () => {
-  const ventas = await  getAllVentasFromDB()
-  console.log(ventas);
+  const { permitido, email } = await getAcceso()
+  if (!permitido) return <Ingreso email={email}/>
+
+  const ventas = await getVentas()
   return (
     <main className='container'>
        <DataTable columns={columns} data={ventas}/>

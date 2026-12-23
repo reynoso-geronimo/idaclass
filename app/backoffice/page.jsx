@@ -1,12 +1,14 @@
 import React from 'react'
 import { DataTable } from './data-table'
-import { getAllUsers } from '../actions';
 import { columns } from './columns';
-export const revalidate = 1
+import Ingreso from './ingreso';
+import { getAcceso, getUsuarios } from '@/lib/backoffice';
 
 const page =async () => {
-  const users = await  getAllUsers()
-  console.log(users);
+  const { permitido, email } = await getAcceso()
+  if (!permitido) return <Ingreso email={email}/>
+
+  const users = await getUsuarios()
   return (
     <main className='container'>
     
