@@ -56,7 +56,6 @@ export function DataTable({
 
       <Button variant="link"><Link href="/backoffice">USUARIOS</Link> </Button>
       <Button variant="link"><Link href="/backoffice/sales">VENTAS</Link> </Button>
-      <Button variant="link"><Link href="/backoffice/pedidos">PEDIDOS</Link> </Button>
       <Button variant="link"><Link href="/backoffice/campaign">CAMPAÑA</Link> </Button>
       <Button variant="link"><Link href="/backoffice/registros-evento">REGISTROS EVENTO</Link> </Button>
 

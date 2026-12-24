@@ -27,15 +27,17 @@ export async function POST(request) {
       const product = transaction.products?.[0] || {};
       const montoRaw = transaction.total_amount?.value ?? transaction.amount?.value;
       const monto = montoRaw != null ? Number(montoRaw) : null;
-      // Las compras sin cuenta no llevan user_id: quién compró está en `pedidos`, con el mismo external_payment_id.
-      // Solo vale un número entero: parseInt tomaría 7 de un identificador como "7c9e...", que es otra persona.
-      const userId = /^\d+$/.test(payment.buyer?.user_id) ? Number(payment.buyer.user_id) : null;
+      const userId = parseInt(payment.buyer?.user_id, 10);
 
       // Un pago APPROVED sin importe o sin descripción es una respuesta anómala:
       // no grabamos una venta corrupta; devolvemos 500 para que Nave reintente.
       if (monto == null || Number.isNaN(monto) || !product.name) {
         console.error("Pago Nave APPROVED con datos insuficientes:", payment.id, { monto: montoRaw, product });
         return Response.json({ success: false }, { status: 500 });
+      }
+
+      if (Number.isNaN(userId)) {
+        console.error("Pago Nave APPROVED sin buyer.user_id: la venta quedará sin usuario asociado:", payment.id);
       }
 
       try {
@@ -45,7 +47,7 @@ export async function POST(request) {
           payment_code: payment.payment_code ?? null,
           descripcion: product.name,
           monto,
-          user_id: userId,
+          user_id: Number.isNaN(userId) ? null : userId,
           pago_modalidad: product.description || null,
         });
       } catch (error) {

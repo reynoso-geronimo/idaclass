@@ -144,7 +144,7 @@ const RegisterForm = () => {
         />
         <div className="">
           <p className="text-destructive font-medium text-sm">
-            {error && "Usuario ya registrado"}
+            {error && "Ya hay una cuenta con este email. Si compraste sin elegir una contraseña, ingresá con Google."}
           </p>
           <Button type="submit" className="w-full rounded-3xl mt-3">
             Registrarme

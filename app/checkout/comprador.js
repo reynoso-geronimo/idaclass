@@ -3,8 +3,8 @@
 //  - viene de las landings v2/v3, donde ya dejó su nombre, email y teléfono;
 //  - deja el checkout a medias: va a iniciar sesión, mira otra página, recarga o vuelve de Nave sin haber pagado.
 // Se borra al terminar la compra (/gracias-compra) y al cerrar sesión, porque la computadora puede ser compartida.
-// Lleva anotada la cuenta con la que se escribió, si había una: con esa cuenta vale más que los datos guardados en ella,
-// y con otra no se usa, porque es de otra persona.
+// Lleva anotada la cuenta con la que se escribió, si había una: con otra no se usa, porque es de otra persona.
+// Lo escrito con una cuenta, o con su email antes de ingresar, vale más que los datos guardados en ella.
 const CLAVE = "ida-comprador";
 
 export function guardarComprador({ password, confirm, ...datos }) {

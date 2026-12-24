@@ -1,3 +1,4 @@
+import { DEL_CHECKOUT, esBorrador } from '@/lib/compra';
 import User from '@/models/User';
 import NextAuth from 'next-auth';
 import GoogleProvider from 'next-auth/providers/google';
@@ -37,7 +38,8 @@ const handler = NextAuth({
           });
           if (dbUser) {
 
-            if (bcrypt.compareSync(credentials.password, dbUser.password)) {
+            // Las cuentas de Google y las que creó una compra pueden no tener contraseña.
+            if (dbUser.password && bcrypt.compareSync(credentials.password, dbUser.password)) {
               dbUser.name = dbUser.username
               dbUser.given_name = dbUser.given_name
               dbUser.family_name = dbUser.family_name
@@ -61,19 +63,25 @@ const handler = NextAuth({
               email: credentials.email
             }
           });
-          if (!dbUser) {
+          // La cuenta de una compra que no se pagó se puede tomar, pero vacía: esos datos los pudo escribir otra persona.
+          if (!dbUser || (await esBorrador(dbUser))) {
             const hash = bcrypt.hashSync(credentials.password, 10)
-
-
-
-            const user = await User.create({
+            const datos = {
               email: credentials.email,
               username: credentials.given_name + " " + credentials.family_name,
               password: hash,
               given_name: credentials?.given_name,
               family_name: credentials?.family_name,
-
-            });
+              provider: null,
+              pais: null,
+              estado_provincia: null,
+              localidad: null,
+              direccion: null,
+              telefono: null,
+              dni: null,
+              dob: null,
+            };
+            const user = await (dbUser ? dbUser.update(datos) : User.create(datos));
             user.name = user.username
             return user
           } else return null
@@ -130,6 +138,9 @@ const handler = NextAuth({
               family_name: profile?.family_name,
               provider: account.provider
             });
+          } else if (userExists.provider === DEL_CHECKOUT) {
+            // La creó una compra y ahora ingresó su dueño: ya no se puede tomar ni cambiar sin iniciar sesión.
+            await userExists.update({ provider: account.provider });
           }
 
           return true

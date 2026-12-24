@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { iniciarCompra } from "./actions";
 import { guardarComprador, leerComprador } from "./comprador";
-import { esquemaCompra, esquemaCompraConCuenta } from "./esquema";
+import { esquemaCompra, esquemaInvitado, esquemaInvitadoConClave } from "./esquema";
 
 const estiloPago = elegido =>
   `border-2 text-center leading-1 rounded-2xl transition-all w-full flex items-center justify-center cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 ${
@@ -56,30 +56,31 @@ const Campo = ({ control, name, label, ...input }) => (
 );
 
 /**
- * Los datos del comprador y el pago. No pide cuenta: la crea solo si la persona lo elige.
+ * Los datos del comprador y el pago. No pide ingresar: la cuenta sale del email (lib/compra.js), y acá la persona puede
+ * elegirle una contraseña.
  *  - curso: lo que dice el link (tipo, nombre, modalidad, sede); la acción vuelve a buscar el precio en la base.
  *  - pagos: las formas de pago con su monto.
  *  - usuario: los datos guardados de quien inició sesión, o null.
  */
 export default function Formulario({ curso, pagos, usuario }) {
   const estaPagina = `/checkout?${useSearchParams()}`;
-  const [crearCuenta, setCrearCuenta] = useState(false);
+  const [conClave, setConClave] = useState(false); // si quiere elegir una contraseña para la cuenta nueva
   const [enviando, setEnviando] = useState(null); // mientras se procesa: { cuenta }, la que había al tocar el botón
-  const [cuentaCreada, setCuentaCreada] = useState(null); // el email, si se creó en esta misma compra
+  const [cuentaCreada, setCuentaCreada] = useState(null); // el email, si eligió la contraseña en esta misma compra
   const { data: sesion } = useSession();
-  // La cuenta en la que queda la compra. Mientras se procesa no cambia, para que el formulario no se mueva.
+  // La cuenta con la que ingresó. Mientras se procesa no cambia, para que el formulario no se mueva.
   // La sesión va al final: hace falta si volvió con "Atrás" a una copia de esta página de antes de ingresar.
   const cuenta = enviando ? enviando.cuenta : usuario?.email ?? cuentaCreada ?? sesion?.user?.email;
   const formulario = useRef(null);
   const form = useForm({
-    resolver: zodResolver(crearCuenta && !cuenta ? esquemaCompraConCuenta : esquemaCompra),
+    resolver: zodResolver(cuenta ? esquemaCompra : conClave ? esquemaInvitadoConClave : esquemaInvitado),
     defaultValues: { ...VACIO, ...usuario, password: "", confirm: "", pagoModalidad: pagos[0].modalidad },
   });
 
   useEffect(() => {
-    // Lo que ya había escrito en esta pestaña completa lo que falta y, si fue con esta misma cuenta, vale más.
+    // Lo que ya había escrito en esta pestaña completa lo que falta y, si fue con esta cuenta o con su email, vale más.
     const guardado = leerComprador(usuario?.email);
-    const mismaCuenta = guardado.cuenta === usuario?.email;
+    const mismaCuenta = (guardado.cuenta ?? guardado.email)?.toLowerCase() === usuario?.email.toLowerCase();
     const valores = { ...form.getValues() };
     for (const { name } of CAMPOS) {
       if (guardado[name] && (mismaCuenta || !valores[name])) valores[name] = guardado[name];
@@ -108,7 +109,7 @@ export default function Formulario({ curso, pagos, usuario }) {
       family_name: apellido,
     });
     if (alta?.error === "CredentialsSignin") {
-      const message = "Ya hay una cuenta con este email. Destildá “Crear una cuenta” para seguir con la compra, o iniciá sesión.";
+      const message = "Ya hay una cuenta con este email. Destildá “Elegir una contraseña” y la compra queda en esa cuenta, o iniciá sesión.";
       form.setError("email", { message }, { shouldFocus: true });
       return false;
     }
@@ -120,7 +121,7 @@ export default function Formulario({ curso, pagos, usuario }) {
   const pagar = async ({ password, confirm, ...datos }) => {
     setEnviando({ cuenta });
     try {
-      if (crearCuenta && !cuenta && !(await crearLaCuenta({ ...datos, password }))) {
+      if (conClave && !cuenta && !(await crearLaCuenta({ ...datos, password }))) {
         setEnviando(null);
         return;
       }
@@ -142,15 +143,16 @@ export default function Formulario({ curso, pagos, usuario }) {
     <div className="w-full max-w-3xl space-y-4">
       {cuenta ? (
         <p className="break-words">
-          Ingresaste como <b>{cuenta}</b>. La compra va a quedar en tu cuenta.
+          Ingresaste como <b>{cuenta}</b>. La compra y estos datos van a quedar en tu cuenta.
         </p>
       ) : (
         <p>
-          No necesitás una cuenta para comprar. Si ya tenés una,{" "}
+          No hace falta que te registres: con estos datos creamos tu cuenta. Si tu email ya tiene una, la compra queda
+          ahí; para actualizar tus datos,{" "}
           <Link href={`/signin?callbackUrl=${encodeURIComponent(estaPagina)}`} className="text-idaclass3 underline">
             iniciá sesión
-          </Link>{" "}
-          para que la compra quede en tu perfil.
+          </Link>
+          .
         </p>
       )}
 
@@ -164,7 +166,7 @@ export default function Formulario({ curso, pagos, usuario }) {
               antes, y el navegador recargaría la página con los datos en la URL. */}
           <fieldset disabled={!form.formState.isReady} className="min-w-0 space-y-8">
             <div>
-              {CAMPOS.map(campo => (
+              {CAMPOS.filter(({ name }) => !(cuenta && name === "email")).map(campo => (
                 <Campo key={campo.name} control={form.control} {...campo} />
               ))}
 
@@ -172,20 +174,25 @@ export default function Formulario({ curso, pagos, usuario }) {
                 <div className="mt-6">
                   <div className="flex items-center gap-2">
                     <Checkbox
-                      id="crear-cuenta"
-                      checked={crearCuenta}
+                      id="elegir-clave"
+                      aria-describedby={conClave ? undefined : "sin-clave"}
+                      checked={conClave}
                       onCheckedChange={tildada => {
-                        setCrearCuenta(tildada === true);
+                        setConClave(tildada === true);
                         form.clearErrors("email"); // el de "ya hay una cuenta" pide justo esto
                       }}
                     />
-                    <Label htmlFor="crear-cuenta">Crear una cuenta para ver mis cursos en el sitio (opcional)</Label>
+                    <Label htmlFor="elegir-clave">Elegir una contraseña para ver mis cursos en el sitio (opcional)</Label>
                   </div>
-                  {crearCuenta && (
+                  {conClave ? (
                     <div className="mt-4">
                       <Campo control={form.control} name="password" label="Contraseña" type="password" autoComplete="new-password" />
                       <Campo control={form.control} name="confirm" label="Repetí tu contraseña" type="password" autoComplete="new-password" />
                     </div>
+                  ) : (
+                    <p id="sin-clave" className="mt-2 text-sm text-muted-foreground">
+                      Si tu cuenta es nueva y no elegís una, solo vas a poder ingresar con Google, con este mismo email.
+                    </p>
                   )}
                 </div>
               )}

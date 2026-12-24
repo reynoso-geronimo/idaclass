@@ -11,10 +11,10 @@ const numeros = (min, max, mensaje) =>
     .transform(valor => valor.replace(/[^\p{L}\d]/gu, ""))
     .pipe(z.string().regex(new RegExp(`^\\d{${min},${max}}$`), mensaje));
 
+// Quien ya ingresó no escribe su email: es el de la cuenta.
 export const esquemaCompra = z.object({
   nombre: texto("Ingresá tu nombre", 1),
   apellido: texto("Ingresá tu apellido", 1),
-  email: texto("Ingresá tu email").pipe(z.string().email("Ingresá un email válido")),
   pais: texto("Ingresá tu país"),
   estadoprovincia: texto("Ingresá tu estado o provincia"),
   localidad: texto("Ingresá tu localidad"),
@@ -31,8 +31,12 @@ export const esquemaCompra = z.object({
   pagoModalidad: z.enum(["Pago total", "Pago en cuotas"], { message: "Elegí una forma de pago" }),
 });
 
-// Solo del lado del navegador: la cuenta la crea next-auth, igual que en /signin.
-export const esquemaCompraConCuenta = esquemaCompra
+export const esquemaInvitado = esquemaCompra.extend({
+  email: texto("Ingresá tu email").email("Ingresá un email válido"),
+});
+
+// Solo del lado del navegador: la contraseña la guarda next-auth, igual que en /signin.
+export const esquemaInvitadoConClave = esquemaInvitado
   .extend({
     password: z.string().min(8, "Usá al menos 8 caracteres"),
     confirm: z.string(),
