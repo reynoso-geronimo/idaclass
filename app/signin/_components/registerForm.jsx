@@ -14,14 +14,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 
 const formSchema = z
   .object({
     email: z.string().email({ message: "Ingresa un Email valido" }),
     nombre: z.string(),
     apellido: z.string(),
-    password: z.string(),
+    password: z.string().min(1, { message: "Ingresá una contraseña" }),
     confirm: z.string(),
   })
   .refine(data => data.password === data.confirm, {
@@ -31,7 +30,6 @@ const formSchema = z
 // 2. Define a submit handler.
 
 const RegisterForm = () => {
-  const router = useRouter();
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -62,9 +60,6 @@ const RegisterForm = () => {
 
       if (res.error) {
         setError(res.error);
-      }
-      if (res.status === 200) {
-        router.push(router.back());
       }
     } catch (error) {
       console.log(error);
@@ -149,7 +144,7 @@ const RegisterForm = () => {
         />
         <div className="">
           <p className="text-destructive font-medium text-sm">
-            {error && "Usuario ya registrado"}
+            {error && "Ya hay una cuenta con este email. Si no elegiste contraseña, ingresá con tu documento o con Google."}
           </p>
           <Button type="submit" className="w-full rounded-3xl mt-3">
             Registrarme

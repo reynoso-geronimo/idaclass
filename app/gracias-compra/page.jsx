@@ -1,8 +1,12 @@
 "use client";
 import TituloSeccion from "@/components/ui/titulo-seccion";
-import React from "react";
+import { useEffect } from "react";
+import { olvidarComprador } from "../checkout/comprador";
 
-const page = () => {
+const Page = () => {
+  // La compra terminó: que sus datos no queden cargados para la próxima persona que use esta computadora.
+  useEffect(olvidarComprador, []);
+
   return (
     <div className="text-center">
       <TituloSeccion>Gracias por tu compra</TituloSeccion>
@@ -11,4 +15,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default Page;

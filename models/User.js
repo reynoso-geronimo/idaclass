@@ -39,10 +39,10 @@ const User = sequelize.define("up_user", {
     type: DataTypes.STRING
   },
   telefono: {
-    type: DataTypes.INTEGER
+    type: DataTypes.BIGINT
   },
   dni: {
-    type: DataTypes.INTEGER
+    type: DataTypes.BIGINT
   },
   dob: {
     type: DataTypes.DATE

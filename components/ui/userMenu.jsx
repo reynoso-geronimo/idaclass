@@ -8,6 +8,7 @@ import {
   MenubarTrigger,
 } from "@/components/ui/menubar";
 import Link from "next/link";
+import { olvidarComprador } from "@/app/checkout/comprador";
 const UserMenu = ({ session, signOut }) => {
   return (
     <Menubar className="bg-black outline-none border-none w-10 h-10">
@@ -34,7 +35,10 @@ const UserMenu = ({ session, signOut }) => {
               <Link href={"/mi-perfil"}>Mi Perfil <User className="inline ml-auto" /></Link>
             </MenubarItem>
             <MenubarItem
-              onClick={() => signOut()}
+              onClick={() => {
+                olvidarComprador();
+                signOut();
+              }}
               className="cursor-pointer focus:bg-idaclass4 focus:text-white"
             >
               Cerrar Sesion <LogOutIcon className="inline ml-auto" />

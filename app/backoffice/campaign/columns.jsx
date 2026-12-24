@@ -36,7 +36,9 @@ function downloadCSV(data) {
         row.utm_campaign,
         row.utm_term,
         row.utm_content,
-      ].join(",")
+      ]
+        .map(valor => `"${String(valor ?? "").replaceAll('"', '""')}"`) // el curso puede llevar una sede con comas
+        .join(",")
     ),
   ].join("\n");
 

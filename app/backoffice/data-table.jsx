@@ -46,7 +46,8 @@ export function DataTable({
      console.log(row.original);
     }) */
   return (
-    <main className="px-8 mx-auto">
+    // Tapa estos datos personales en las grabaciones de pantalla de Hotjar y Clarity, que GTM carga en todo el sitio.
+    <main className="px-8 mx-auto" data-hj-suppress data-clarity-mask="true">
      <div className="flex gap-2 my-2">
     {/*  <Button variant="outline" size="sm" className="ml-auto h-8 flex">
         Get Share Link

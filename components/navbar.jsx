@@ -129,8 +129,15 @@ const NavBar = ({ cursosFormacion, cursosEspecializacion }) => {
               <Skeleton className={"w-10 h-10 rounded-full"} />
             ) : session && session.user ? (
               <UserMenu session={session} signOut={signOut} />
-            ) : (
-              <Button className="rounded-3xl" onClick={() => signIn()}>
+            ) : pathname === "/signin" ? null : (
+              // Al ingresar vuelve a donde estaba. En /signin no se muestra, porque volvería ahí en vez de al checkout, y
+              // desde /gracias-compra va al inicio: GTM cuenta otra compra cada vez que se carga una URL con ese texto.
+              <Button
+                className="rounded-3xl"
+                onClick={() =>
+                  signIn(undefined, { callbackUrl: pathname === "/gracias-compra" ? "/" : window.location.href })
+                }
+              >
                 Ingresar
               </Button>
             )}

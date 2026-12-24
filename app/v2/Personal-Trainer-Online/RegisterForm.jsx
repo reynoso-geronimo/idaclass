@@ -5,10 +5,12 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useEffect, useState } from "react";
-import { signIn, useSession } from "next-auth/react";
+import { useEffect } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { textoEnDegrade } from "@/lib/constants";
 import { createContacto } from "@/app/actions";
+import { guardarComprador } from "@/app/checkout/comprador";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Ingresa un Email valido" }),
@@ -37,8 +39,8 @@ const RegisterForm = () => {
       utm_content: ""
     },
   });
-  const [error, setError] = useState(null);
-  const { data: session, status } = useSession();
+  const router = useRouter();
+  const { data: session } = useSession();
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -53,7 +55,6 @@ const RegisterForm = () => {
     if (session?.user) {
       form.setValue("nombre", session.user.given_name);
       form.setValue("apellido", session.user.family_name);
-      form.setValue("telefono", session.user.telefono);
       form.setValue("email", session.user.email);
       form.setValue("curso", "Personal Trainer Online");
     }
@@ -82,28 +83,16 @@ const RegisterForm = () => {
       if (contacto === "success") {
         window.dataLayer.push({ event: "form_submit_success" });
       }
-
-      // Add campaign registration API call here if needed
-      const res = await signIn("credentials", {
-        email: values.email,
-        password: values.telefono, // Using phone as password
-        family_name: values.apellido,
-        given_name: values.nombre,
-        username: values.apellido + values.nombre,
-        method: "register",
-        redirect: true,
-        callbackUrl: `/checkout?modalidad=ONLINE&nombre=Personal+Trainer&tipo=CURSO+DE+FORMACION`,
-      });
-
-      if (res.error) {
-        setError(res.error);
-      }
-      if (res.status === 200) {
-        // router.push(router.back());
-      }
     } catch (error) {
       console.log(error);
     }
+
+    // Para comprar no hace falta una cuenta: sigue en el checkout con estos datos ya cargados.
+    // Va fuera del try: si no se pudo guardar el contacto, igual puede comprar.
+    guardarComprador({ nombre: values.nombre, apellido: values.apellido, email: values.email, telefono: values.telefono });
+    // Si vuelve con "Atrás" y el navegador muestra la página como había quedado, que el botón no siga deshabilitado.
+    window.addEventListener("pageshow", () => form.reset(form.getValues()), { once: true });
+    router.push("/checkout?modalidad=ONLINE&nombre=Personal+Trainer&tipo=CURSO+DE+FORMACION");
   }
 
   return (
@@ -167,8 +156,11 @@ const RegisterForm = () => {
           )}
         />
         <div className="">
-          <p className="text-sm font-medium text-destructive">{error && "Usuario ya registrado"}</p>
-          <Button type="submit" className="w-full mt-3 rounded-3xl">
+          <Button
+            type="submit"
+            disabled={form.formState.isSubmitting || form.formState.isSubmitSuccessful}
+            className="w-full mt-3 rounded-3xl"
+          >
             Inscribirme Ahora
           </Button>
         </div>

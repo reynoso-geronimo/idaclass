@@ -6,15 +6,10 @@ import Blog from "@/models/Blog";
 import { Op } from "sequelize";
 import Categoria from "@/models/Categoria";
 import Profesional from "@/models/Profesional";
-import { MercadoPagoConfig, Preference } from "mercadopago";
-import { redirect } from "next/navigation";
 import Evento from "@/models/Evento";
-import checkoutNodeJssdk from "@paypal/checkout-server-sdk";
-import User from "@/models/User";
 import Speaker from "@/models/Speaker";
 import Contacto from "@/models/Contacto";
-import { createNavePaymentRequest } from "@/lib/nave";
-import { randomUUID } from "crypto";
+import { usuarioDeLaSesion } from "@/lib/compra";
 
 export async function getCursos() {
   try {
@@ -289,130 +284,14 @@ export async function getEventoFromDB(id) {
   }
 }
 
-export async function inscripcion(formData, user, tipo, nombre, modalidad, monto) {
-  await User.update(
-    {
-      pais: formData.pais,
-      estado_provincia: formData.estadoprovincia,
-      localidad: formData.localidad,
-      direccion: formData.direccion,
-      telefono: formData.telefono,
-      dni: formData.dni,
-      dob: new Date(formData.dob),
-    },
-    {
-      where: {
-        id: user.userId,
-      },
-    }
-  );
-
-  // external_payment_id: identificador propio que Nave devuelve en la notificación
-  // (máximo 36 caracteres; un UUID ocupa exactamente 36).
-  const externalPaymentId = randomUUID();
-
-  let checkoutUrl;
+// Las compras de quien tiene la sesión iniciada: el usuario sale de la cookie.
+export async function getVentasFromDB() {
   try {
-    const paymentRequest = await createNavePaymentRequest({
-      externalPaymentId,
-      amount: monto,
-      // El nombre y la descripción del producto viajan en la notificación y nos
-      // permiten reconstruir la venta en el webhook (descripción => pago_modalidad).
-      productName: `${nombre} - ${modalidad} - ${tipo}`,
-      productDescription: formData.pagoModalidad,
-      buyer: {
-        user_id: String(user.userId),
-        name: user.userName,
-        user_email: user.email,
-        doc_type: "DNI",
-        doc_number: formData.dni ? String(formData.dni) : undefined,
-        billing_address: {
-          street_1: formData.direccion,
-          city: formData.localidad,
-          region: formData.estadoprovincia,
-          country: "AR",
-        },
-      },
-      callbackUrl: `${process.env.NAVE_BACK_URL || process.env.NEXTAUTH_URL}/gracias-compra`,
-    });
-    if (!paymentRequest?.checkout_url) {
-      throw new Error("Nave no devolvió checkout_url: " + JSON.stringify(paymentRequest));
-    }
-    checkoutUrl = paymentRequest.checkout_url;
-  } catch (error) {
-    console.error("Error creando la intención de pago en Nave:", error);
-    throw error;
-  }
-
-  // redirect() debe ejecutarse fuera del try/catch: lanza internamente NEXT_REDIRECT.
-  redirect(checkoutUrl);
-}
-
-// Integración anterior con MercadoPago. Se mantiene inactiva (reemplazada por Nave
-// en inscripcion()). Conservada para poder revertir el cambio si fuese necesario.
-export async function inscripcionMP(formData, user, tipo, nombre, modalidad, monto) {
-  await User.update(
-    {
-      pais: formData.pais,
-      estado_provincia: formData.estadoprovincia,
-      localidad: formData.localidad,
-      direccion: formData.direccion,
-      telefono: formData.telefono,
-      dni: formData.dni,
-      dob: new Date(formData.dob),
-    },
-    {
-      where: {
-        id: user.userId,
-      },
-    }
-  );
-
-  const client = new MercadoPagoConfig({
-    accessToken: process.env.MP_ACCESS_TOKEN,
-  });
-
-  const preference = await new Preference(client).create({
-    body: {
-      metadata: {
-        userName: user.userName,
-        userId: user.userId,
-        email: user.email,
-        pagoModalidad: formData.pagoModalidad,
-      },
-
-      payment_methods: {
-        excluded_payment_methods: [],
-        excluded_payment_types: [],
-        installments: 1,
-      },
-      items: [
-        {
-          title: nombre + " - " + modalidad + " - " + tipo,
-          quantity: 1,
-          unit_price: parseFloat(monto),
-        },
-      ],
-
-      back_urls: {
-        success: `${process.env.MP_BACK_URL}/gracias-compra`,
-        //failure: `${process.env.DOMAIN}/`,
-        //pending: `${process.env.DOMAIN}/`,
-      },
-      auto_return: "approved",
-    },
-  });
-  //console.log(preference);
-  //console.log(preference.sandbox_init_point);
-  redirect(preference.init_point);
-  //redirect(preference.sandbox_init_point);
-}
-
-export async function getVentasFromDB(id) {
-  try {
+    const usuario = await usuarioDeLaSesion();
+    if (!usuario) return [];
     const response = await Venta.findAll({
       where: {
-        user_id: id,
+        user_id: usuario.id,
       },
     });
     const data = response.map(venta => venta.toJSON());

@@ -11,8 +11,6 @@
   "dependencies": {
     "@hookform/resolvers": "^3.3.4",
     "@next/third-parties": "^16.3.5",
-    "@paypal/checkout-server-sdk": "^1.0.3",
-    "@paypal/react-paypal-js": "^8.3.0",
     "@radix-ui/react-accordion": "^1.1.2",
     "@radix-ui/react-avatar": "^1.0.4",
     "@radix-ui/react-checkbox": "^1.0.4",
@@ -37,7 +35,6 @@
     "framer-motion": "^11.0.6",
     "googleapis": "^144.0.0",
     "lucide-react": "^0.298.0",
-    "mercadopago": "^2.0.9",
     "mysql2": "^3.6.5",
     "next": "16.3.5",
     "next-auth": "^4.24.5",
