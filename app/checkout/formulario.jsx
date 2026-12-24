@@ -2,22 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { getProviders, signIn, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { iniciarCompra } from "./actions";
 import { guardarComprador, leerComprador } from "./comprador";
-import { esquemaCompra, esquemaInvitado, esquemaInvitadoConClave } from "./esquema";
+import { esquemaCompra, esquemaInvitado } from "./esquema";
 
 const estiloPago = elegido =>
   `border-2 text-center leading-1 rounded-2xl transition-all w-full flex items-center justify-center cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 ${
@@ -57,25 +53,21 @@ const Campo = ({ control, name, label, ...input }) => (
 );
 
 /**
- * Los datos del comprador y el pago. No pide ingresar: la cuenta sale del email (lib/compra.js), y acá la persona puede
- * elegirle una contraseña.
+ * Los datos del comprador y el pago. No pide ingresar: la cuenta sale del email (lib/compra.js).
  *  - curso: lo que dice el link (tipo, nombre, modalidad, sede); la acción vuelve a buscar el precio en la base.
  *  - pagos: las formas de pago con su monto.
  *  - usuario: nombre, apellido y email de quien inició sesión, o null.
  */
 export default function Formulario({ curso, pagos, usuario }) {
-  const estaPagina = `/checkout?${useSearchParams()}`;
-  const [conClave, setConClave] = useState(false); // si quiere elegir una contraseña para la cuenta nueva
   const [enviando, setEnviando] = useState(null); // mientras se procesa: { cuenta }, la que había al tocar el botón
-  const [cuentaCreada, setCuentaCreada] = useState(null); // el email, si eligió la contraseña en esta misma compra
   const { data: sesion } = useSession();
   // La cuenta con la que ingresó. Mientras se procesa no cambia, para que el formulario no se mueva.
-  // La sesión va al final: hace falta si volvió con "Atrás" a una copia de esta página de antes de ingresar.
-  const cuenta = enviando ? enviando.cuenta : usuario?.email ?? cuentaCreada ?? sesion?.user?.email;
+  // La sesión va al final: hace falta si ingresó en otra pestaña con esta página ya abierta.
+  const cuenta = enviando ? enviando.cuenta : usuario?.email ?? sesion?.user?.email;
   const formulario = useRef(null);
   const form = useForm({
-    resolver: zodResolver(cuenta ? esquemaCompra : conClave ? esquemaInvitadoConClave : esquemaInvitado),
-    defaultValues: { ...VACIO, ...usuario, password: "", confirm: "", pagoModalidad: pagos[0].modalidad },
+    resolver: zodResolver(cuenta ? esquemaCompra : esquemaInvitado),
+    defaultValues: { ...VACIO, ...usuario, pagoModalidad: pagos[0].modalidad },
   });
 
   useEffect(() => {
@@ -95,7 +87,7 @@ export default function Formulario({ curso, pagos, usuario }) {
     // datos de quien ya terminó su compra o cerró sesión. Se vacía y se carga de nuevo, con la sesión y lo guardado de ahora.
     const alVolver = evento => {
       if (!evento.persisted) return;
-      flushSync(() => form.reset({ ...form.getValues(), ...VACIO, password: "", confirm: "" }));
+      flushSync(() => form.reset({ ...form.getValues(), ...VACIO }));
       window.location.reload();
     };
     window.addEventListener("pageshow", alVolver);
@@ -104,30 +96,7 @@ export default function Formulario({ curso, pagos, usuario }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const crearLaCuenta = async ({ email, password, nombre, apellido }) => {
-    // Sin conexión, signIn() sacaría a la persona del checkout para mostrarle una página de error.
-    if (!(await getProviders())) throw new Error("No se pudo crear la cuenta");
-    const alta = await signIn("credentials", {
-      method: "register",
-      redirect: false,
-      email,
-      password,
-      given_name: nombre,
-      family_name: apellido,
-    });
-    if (alta?.error === "CredentialsSignin") {
-      flushSync(() => setEnviando(null)); // con los campos deshabilitados no se puede llevar el foco al email
-      const message = "Ya hay una cuenta con este email. Destildá “Elegir una contraseña” y la compra queda en esa cuenta, o iniciá sesión.";
-      form.setError("email", { message }, { shouldFocus: true });
-      return false;
-    }
-    if (!alta?.ok) throw new Error("No se pudo crear la cuenta");
-    setCuentaCreada(email);
-    guardarComprador({ ...form.getValues(), cuenta: email });
-    return true;
-  };
-
-  const pagar = async ({ password, confirm, ...datos }) => {
+  const pagar = async datos => {
     // Si ingresó en otra pestaña, esta cambia de cuenta sola y el cartel, arriba de todo, puede no estar a la vista.
     if (cuenta && form.getValues("email") !== cuenta) {
       form.setValue("email", cuenta);
@@ -136,11 +105,9 @@ export default function Formulario({ curso, pagos, usuario }) {
     }
     const foco = document.activeElement; // al deshabilitar los campos se pierde
     setEnviando({ cuenta });
-    const seRegistra = conClave && !cuenta;
     try {
-      if (seRegistra && !(await crearLaCuenta({ ...datos, password }))) return;
       const { url, error } = await iniciarCompra(curso, datos, {
-        cuenta: seRegistra ? datos.email : cuenta,
+        cuenta,
         pago: pagos.find(({ modalidad }) => modalidad === datos.pagoModalidad),
       });
       if (!formulario.current) return; // ya se fue a otra página, o al checkout de otro curso
@@ -159,18 +126,9 @@ export default function Formulario({ curso, pagos, usuario }) {
 
   return (
     <div className="w-full max-w-3xl space-y-4">
-      {cuenta ? (
+      {cuenta && (
         <p className="break-words">
           Ingresaste como <b>{cuenta}</b>. La compra y estos datos van a quedar en tu cuenta.
-        </p>
-      ) : (
-        <p>
-          No hace falta que te registres: con estos datos creamos tu cuenta. Si tu email ya tiene una, la compra queda
-          ahí; para actualizar tus datos,{" "}
-          <Link href={`/signin?callbackUrl=${encodeURIComponent(estaPagina)}`} className="text-idaclass3 underline">
-            iniciá sesión
-          </Link>
-          .
         </p>
       )}
 
@@ -188,33 +146,6 @@ export default function Formulario({ curso, pagos, usuario }) {
               {CAMPOS.filter(({ name }) => !(cuenta && name === "email")).map(campo => (
                 <Campo key={campo.name} control={form.control} {...campo} />
               ))}
-
-              {!cuenta && (
-                <div className="mt-6">
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id="elegir-clave"
-                      aria-describedby={conClave ? undefined : "sin-clave"}
-                      checked={conClave}
-                      onCheckedChange={tildada => {
-                        setConClave(tildada === true);
-                        form.clearErrors("email"); // el de "ya hay una cuenta" pide justo esto
-                      }}
-                    />
-                    <Label htmlFor="elegir-clave">Elegir una contraseña para ver mis cursos en el sitio (opcional)</Label>
-                  </div>
-                  {conClave ? (
-                    <div className="mt-4">
-                      <Campo control={form.control} name="password" label="Contraseña" type="password" autoComplete="new-password" />
-                      <Campo control={form.control} name="confirm" label="Repetí tu contraseña" type="password" autoComplete="new-password" />
-                    </div>
-                  ) : (
-                    <p id="sin-clave" className="mt-2 text-sm text-muted-foreground">
-                      Si tu cuenta es nueva y no elegís una, tu contraseña va a ser tu número de documento.
-                    </p>
-                  )}
-                </div>
-              )}
 
               <FormField
                 control={form.control}
