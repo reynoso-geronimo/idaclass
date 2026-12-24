@@ -38,8 +38,10 @@ const handler = NextAuth({
           });
           if (dbUser) {
 
-            // Las cuentas de Google y las que creó una compra pueden no tener contraseña.
-            if (dbUser.password && bcrypt.compareSync(credentials.password, dbUser.password)) {
+            // Las cuentas de Google pueden no tener contraseña. La de las que creó una compra es el documento: vale con
+            // puntos o ceros adelante, que no se guardan.
+            const claves = [credentials.password, credentials.password.replace(/\D/g, "").replace(/^0+/, "")]
+            if (dbUser.password && claves.some(clave => clave && bcrypt.compareSync(clave, dbUser.password))) {
               dbUser.name = dbUser.username
               dbUser.given_name = dbUser.given_name
               dbUser.family_name = dbUser.family_name
@@ -108,13 +110,11 @@ const handler = NextAuth({
       try {
         const sessionUser = await User.findOne({ where: { email: session.user.email } });
         session.user = {
-          id: sessionUser.id,
           name: sessionUser.username,
           email: sessionUser.email,
           image: sessionUser.image,
           given_name: sessionUser.given_name,
           family_name: sessionUser.family_name,
-          telefono: sessionUser.telefono,
         }
 
         return session;
@@ -140,7 +140,9 @@ const handler = NextAuth({
             });
           } else if (userExists.provider === DEL_CHECKOUT) {
             // La creó una compra y ahora ingresó su dueño: ya no se puede tomar ni cambiar sin iniciar sesión.
-            await userExists.update({ provider: account.provider });
+            // Si todavía no se pagó, el documento que tiene de contraseña pudo ser de otra persona: deja de servir.
+            const password = (await esBorrador(userExists)) ? null : userExists.password;
+            await userExists.update({ provider: account.provider, password });
           }
 
           return true

@@ -83,7 +83,7 @@ const LoginForm = () => {
           )}
         />
         <p className="text-destructive font-medium text-sm">
-          {error && "Credenciales incorrectas"}
+          {error && "Credenciales incorrectas. Si no elegiste una contraseña, probá con tu número de documento o ingresá con Google."}
         </p>
         <Button type="submit" className="w-full rounded-3xl">
           Iniciar Sesion

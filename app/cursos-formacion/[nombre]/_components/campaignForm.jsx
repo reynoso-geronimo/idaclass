@@ -84,7 +84,6 @@ const CampaignForm = ({ nombre }) => {
     if (session?.user) {
       form.setValue("nombre", session.user.given_name);
       form.setValue("apellido", session.user.family_name);
-      form.setValue("telefono", session.user.telefono);
       form.setValue("email", session.user.email);
     }
   }, [session]);

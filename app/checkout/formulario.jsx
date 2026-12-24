@@ -60,7 +60,7 @@ const Campo = ({ control, name, label, ...input }) => (
  * elegirle una contraseña.
  *  - curso: lo que dice el link (tipo, nombre, modalidad, sede); la acción vuelve a buscar el precio en la base.
  *  - pagos: las formas de pago con su monto.
- *  - usuario: los datos guardados de quien inició sesión, o null.
+ *  - usuario: nombre, apellido y email de quien inició sesión, o null.
  */
 export default function Formulario({ curso, pagos, usuario }) {
   const estaPagina = `/checkout?${useSearchParams()}`;
@@ -78,13 +78,11 @@ export default function Formulario({ curso, pagos, usuario }) {
   });
 
   useEffect(() => {
-    // Lo que ya había escrito en esta pestaña completa lo que falta y, si fue con esta cuenta o con su email, vale más.
+    // Lo que ya había escrito en esta pestaña vale más que el nombre de la cuenta. El email es siempre el de la cuenta.
     const guardado = leerComprador(usuario?.email);
-    const mismaCuenta = (guardado.cuenta ?? guardado.email)?.toLowerCase() === usuario?.email.toLowerCase();
     const valores = { ...form.getValues() };
-    for (const { name } of CAMPOS) {
-      if (guardado[name] && (mismaCuenta || !valores[name])) valores[name] = guardado[name];
-    }
+    for (const { name } of CAMPOS) valores[name] = guardado[name] || valores[name];
+    if (usuario) valores.email = usuario.email;
     // La forma de pago solo si este curso la tiene: pudo elegirla para otro.
     if (pagos.some(pago => pago.modalidad === guardado.pagoModalidad)) valores.pagoModalidad = guardado.pagoModalidad;
     form.reset(valores);
@@ -191,7 +189,7 @@ export default function Formulario({ curso, pagos, usuario }) {
                     </div>
                   ) : (
                     <p id="sin-clave" className="mt-2 text-sm text-muted-foreground">
-                      Si tu cuenta es nueva y no elegís una, solo vas a poder ingresar con Google, con este mismo email.
+                      Si tu cuenta es nueva y no elegís una, tu contraseña va a ser tu número de documento.
                     </p>
                   )}
                 </div>

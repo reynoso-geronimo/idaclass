@@ -4,22 +4,9 @@ import TituloSeccion from "@/components/ui/titulo-seccion";
 import { armarCompra, usuarioDeLaSesion } from "@/lib/compra";
 import Formulario from "./formulario";
 
-// Lo que ya sabemos de quien inició sesión, listo para los campos: los números y los vacíos de la base pasan a texto.
-const datosGuardados = usuario =>
-  Object.fromEntries(
-    Object.entries({
-      nombre: usuario.given_name,
-      apellido: usuario.family_name,
-      email: usuario.email,
-      pais: usuario.pais,
-      estadoprovincia: usuario.estado_provincia,
-      localidad: usuario.localidad,
-      direccion: usuario.direccion,
-      telefono: usuario.telefono,
-      dni: usuario.dni,
-      dob: usuario.dob,
-    }).map(([campo, valor]) => [campo, valor == null ? "" : String(valor)])
-  );
+// De la cuenta de quien inició sesión se muestra solo el nombre. Lo demás no, porque la contraseña puede ser su documento
+// (cuentaDelInvitado, en lib/compra.js), y no hace falta ser esa persona para saberlo.
+const quienEs = ({ given_name, family_name, email }) => ({ nombre: given_name ?? "", apellido: family_name ?? "", email });
 
 // Para comprar no hace falta tener cuenta: quien no inició sesión completa sus datos y sigue.
 export default async function CheckoutPage({ searchParams }) {
@@ -59,7 +46,7 @@ export default async function CheckoutPage({ searchParams }) {
         key={JSON.stringify(curso)}
         curso={curso}
         pagos={compra.pagos}
-        usuario={usuario && datosGuardados(usuario)}
+        usuario={usuario && quienEs(usuario)}
       />
     </main>
   );

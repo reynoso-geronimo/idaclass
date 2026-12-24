@@ -20,7 +20,7 @@ const formSchema = z
     email: z.string().email({ message: "Ingresa un Email valido" }),
     nombre: z.string(),
     apellido: z.string(),
-    password: z.string(),
+    password: z.string().min(1, { message: "Ingresá una contraseña" }),
     confirm: z.string(),
   })
   .refine(data => data.password === data.confirm, {
@@ -144,7 +144,7 @@ const RegisterForm = () => {
         />
         <div className="">
           <p className="text-destructive font-medium text-sm">
-            {error && "Ya hay una cuenta con este email. Si compraste sin elegir una contraseña, ingresá con Google."}
+            {error && "Ya hay una cuenta con este email. Si no elegiste contraseña, ingresá con tu documento o con Google."}
           </p>
           <Button type="submit" className="w-full rounded-3xl mt-3">
             Registrarme
