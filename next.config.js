@@ -11,6 +11,12 @@ const nextConfig = {
                 destination: '/personal-trainer',
                 permanent: true,
             },
+            // La copia vieja del checkout ya no existe: sus links llevan al actual, con los mismos parámetros.
+            {
+                source: '/checkoutv2',
+                destination: '/checkout',
+                permanent: false,
+            },
         ]
     },
     // El 404 del backoffice: proxy.js marca con esta cabecera los pedidos sin permiso y acá se los manda a una

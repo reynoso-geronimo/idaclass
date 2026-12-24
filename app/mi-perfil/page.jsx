@@ -15,7 +15,7 @@ const Page = () => {
   useEffect(() => {
     async function fetchVentas() {
       if (session && session.user) {
-        const ventas = await getVentasFromDB(session.user.id);
+        const ventas = await getVentasFromDB();
         console.log(ventas);
         setCompras(ventas);
       }

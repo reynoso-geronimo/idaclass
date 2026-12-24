@@ -14,7 +14,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 
 const formSchema = z
   .object({
@@ -31,7 +30,6 @@ const formSchema = z
 // 2. Define a submit handler.
 
 const RegisterForm = () => {
-  const router = useRouter();
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -62,9 +60,6 @@ const RegisterForm = () => {
 
       if (res.error) {
         setError(res.error);
-      }
-      if (res.status === 200) {
-        router.push(router.back());
       }
     } catch (error) {
       console.log(error);

@@ -14,16 +14,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Ingresa un Email valido" }),
   password: z.string().min(1, { message: "Ingresa tu contraseña" }),
 });
 
+// Al ingresar, /signin detecta la sesión y vuelve a la página de la que vino.
 const LoginForm = () => {
-  const router = useRouter();
-
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -47,10 +45,6 @@ const LoginForm = () => {
 
       if (res.error) {
         setError(res.error);
-      }
-
-      if (res.status === 200) {
-        router.push(router.back());
       }
     } catch (error) {
       console.log(error);

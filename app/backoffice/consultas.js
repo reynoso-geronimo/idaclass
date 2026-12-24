@@ -5,6 +5,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { emailBackoffice } from "@/lib/backoffice";
 import Contacto from "@/models/Contacto";
+import Pedido from "@/models/Pedido";
 import RegistroEvento from "@/models/RegistroEvento";
 import User from "@/models/User";
 import Venta from "@/models/Venta";
@@ -36,6 +37,40 @@ export const getVentas = () =>
       "user_id",
     ],
   });
+
+// Quién compró, con o sin cuenta. `cobrado` es lo que se pagó, o null si no hay una venta de ese pedido.
+export async function getPedidos() {
+  const [pedidos, ventas] = await Promise.all([
+    consultar(Pedido, {
+      attributes: [
+        "created_at",
+        "nombre",
+        "apellido",
+        "email",
+        "telefono",
+        "dni",
+        "descripcion",
+        "pago_modalidad",
+        "monto",
+        "user_id",
+        "fecha_nacimiento",
+        "pais",
+        "estado_provincia",
+        "localidad",
+        "direccion",
+        "external_payment_id",
+      ],
+      order: [["id", "DESC"]],
+    }),
+    consultar(Venta, { attributes: ["external_payment_id", "monto"] }),
+  ]);
+  const cobrado = new Map(ventas.map(venta => [venta.external_payment_id, Number(venta.monto)]));
+  return pedidos.map(pedido => ({
+    ...pedido,
+    monto: Number(pedido.monto),
+    cobrado: cobrado.get(pedido.external_payment_id) ?? null,
+  }));
+}
 
 export const getContactos = () =>
   consultar(Contacto, {

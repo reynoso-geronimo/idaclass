@@ -90,7 +90,7 @@ const handler = NextAuth({
     signIn: '/signin'
   }, callbacks: {
     // Deja anotado si entró con Google, que es lo único que confirma que el email es suyo
-    // (el registro con contraseña no lo verifica). Lo usa app/backoffice/pedidos para dar acceso.
+    // (el registro con contraseña no lo verifica). Lo usa lib/backoffice.js para dar acceso.
     async jwt({ token, account, profile }) {
       if (account) token.google = account.provider === "google" && profile?.email_verified === true;
       return token;
@@ -106,13 +106,7 @@ const handler = NextAuth({
           image: sessionUser.image,
           given_name: sessionUser.given_name,
           family_name: sessionUser.family_name,
-          pais: sessionUser.pais,
-          estado_provincia: sessionUser.estado_provincia,
-          localidad: sessionUser.localidad,
-          direccion: sessionUser.direccion,
           telefono: sessionUser.telefono,
-          dni: sessionUser.dni,
-          dob: sessionUser.dob,
         }
 
         return session;
