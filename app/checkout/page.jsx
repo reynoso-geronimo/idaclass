@@ -20,11 +20,15 @@ export default async function CheckoutPage({ searchParams }) {
   };
   const [compra, usuario] = await Promise.all([armarCompra(curso), usuarioDeLaSesion()]);
 
-  if (!compra) {
+  if (!compra?.pagos.length) {
     return (
       <main className="container flex flex-col justify-center items-center gap-6 my-12 text-center">
         <TituloSeccion>ESTE CURSO NO ESTÁ DISPONIBLE</TituloSeccion>
-        <p>Puede que el link esté incompleto o que el curso no se ofrezca en esa modalidad.</p>
+        <p>
+          {compra
+            ? `${compra.nombre} - ${compra.modalidad}: ${compra.aviso}`
+            : "Puede que el link esté incompleto o que el curso no se ofrezca en esa modalidad."}
+        </p>
         <Button asChild>
           <Link href="/">Ver los cursos</Link>
         </Button>

@@ -91,8 +91,13 @@ export default function Formulario({ curso, pagos, usuario }) {
     if (pagos.some(pago => pago.modalidad === guardado.pagoModalidad)) valores.pagoModalidad = guardado.pagoModalidad;
     form.reset(valores);
 
-    // Al volver desde Nave con "Atrás", el navegador puede mostrar la página como quedó: con el botón en espera.
-    const alVolver = evento => evento.persisted && setEnviando(null);
+    // Al volver con "Atrás", el navegador puede mostrar la página como había quedado: con el botón en espera, y con los
+    // datos de quien ya terminó su compra o cerró sesión. Se vacía y se carga de nuevo, con la sesión y lo guardado de ahora.
+    const alVolver = evento => {
+      if (!evento.persisted) return;
+      flushSync(() => form.reset({ ...form.getValues(), ...VACIO, password: "", confirm: "" }));
+      window.location.reload();
+    };
     window.addEventListener("pageshow", alVolver);
     return () => window.removeEventListener("pageshow", alVolver);
     // Solo al abrir la página: después mandan los campos.

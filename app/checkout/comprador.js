@@ -6,20 +6,24 @@
 // Lleva anotada la cuenta con la que se escribió, si había una: con otra, o sin ingresar, no se usa, porque puede haber
 // otra persona en la computadora.
 const CLAVE = "ida-comprador";
+// Cuándo se borró, en localStorage. Chrome puede reponer sessionStorage como estaba antes de ir a pagar cuando la persona
+// vuelve con "Atrás" desde /gracias-compra: lo que se guardó antes de esa hora no se usa.
+const BORRADO = "ida-comprador-borrado";
 
 export function guardarComprador({ password, confirm, ...datos }) {
   // Las landings mandan solo cuatro datos: si es la misma persona, no se pierde el resto de lo que ya había escrito.
   const previo = leerComprador(datos.cuenta);
   const mismaPersona = ["nombre", "apellido", "email"].every(campo => previo[campo] === datos[campo]);
   try {
-    sessionStorage.setItem(CLAVE, JSON.stringify({ ...(mismaPersona && previo), ...datos }));
+    sessionStorage.setItem(CLAVE, JSON.stringify({ ...(mismaPersona && previo), ...datos, guardado: Date.now() }));
   } catch {}
 }
 
 export function leerComprador(cuenta) {
   try {
     const datos = JSON.parse(sessionStorage.getItem(CLAVE)) ?? {};
-    return datos.cuenta && datos.cuenta !== cuenta ? {} : datos;
+    const borrado = datos.guardado <= Number(localStorage.getItem(BORRADO));
+    return borrado || (datos.cuenta && datos.cuenta !== cuenta) ? {} : datos;
   } catch {
     return {};
   }
@@ -28,5 +32,6 @@ export function leerComprador(cuenta) {
 export function olvidarComprador() {
   try {
     sessionStorage.removeItem(CLAVE);
+    localStorage.setItem(BORRADO, Date.now());
   } catch {}
 }

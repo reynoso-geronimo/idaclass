@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useEffect } from "react";
 import { useSession } from "next-auth/react";
@@ -152,8 +152,9 @@ const RegisterForm = () => {
             <FormItem>
               <FormLabel className={textoEnDegrade}>Email</FormLabel>
               <FormControl>
-                <Input placeholder="Email" {...field} />
+                <Input placeholder="Email" readOnly={!!session?.user} {...field} />
               </FormControl>
+              {session?.user && <FormDescription>Es el de tu cuenta: la compra va a quedar ahí.</FormDescription>}
               <FormMessage />
             </FormItem>
           )}

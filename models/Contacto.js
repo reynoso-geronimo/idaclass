@@ -4,6 +4,7 @@ import { DataTypes } from "sequelize";
 const Contacto = sequelize.define('contactos', {
     id: {
         type: DataTypes.INTEGER,
+        autoIncrement: true,
         primaryKey: true
     },
     nombre: {

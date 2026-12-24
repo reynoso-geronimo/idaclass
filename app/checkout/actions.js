@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "crypto";
-import { armarCompra, cuentaDelInvitado, esBorrador, usuarioDeLaSesion } from "@/lib/compra";
+import { armarCompra, cuentaDelInvitado, usuarioDeLaSesion } from "@/lib/compra";
 import { createNavePaymentRequest } from "@/lib/nave";
 import Contacto from "@/models/Contacto";
 import { esquemaCompra, esquemaInvitado } from "./esquema";
@@ -46,25 +46,23 @@ export async function iniciarCompra(curso, formData, visto) {
       dob: new Date(datos.dob),
     };
     const producto = `${compra.nombre} - ${compra.modalidad} - ${compra.tipo}`;
-    // En la cuenta estos datos pueden no guardarse, si no ingresó y ya estaba en uso, o cambiarlos otra compra con ese
-    // email antes de que se confirme el pago. Por eso el nombre, el email y el teléfono quedan también como contacto
-    // (CAMPAÑA, en el backoffice), sin repetir una fila igual.
-    if (!usuario || (await esBorrador(usuario))) {
-      const contacto = {
-        nombre: datos.nombre,
-        apellido: datos.apellido,
-        email: usuario?.email ?? datos.email,
-        telefono: datos.telefono,
-        curso: producto,
-      };
-      if (!(await Contacto.count({ where: contacto }))) await Contacto.create(contacto);
-    }
+    // La cuenta guarda los datos de una sola compra, y otra con ese email los puede cambiar antes de que se confirme este
+    // pago. Por eso quién hizo cada una queda también como contacto (CAMPAÑA, en el backoffice), sin repetir una fila
+    // igual, y el pago lleva su número: en VENTAS, el external_payment_id "contacto-123-…" es el ID 123 de CAMPAÑA.
+    const quien = {
+      nombre: datos.nombre,
+      apellido: datos.apellido,
+      email: usuario?.email ?? datos.email,
+      telefono: datos.telefono,
+      curso: producto,
+    };
+    const contacto = (await Contacto.findOne({ where: quien })) ?? (await Contacto.create(quien));
     const comprador = await (usuario ? usuario.update(perfil) : cuentaDelInvitado(datos.email, perfil));
 
     const intencion = await createNavePaymentRequest({
-      // external_payment_id: identificador propio que Nave devuelve en la notificación
-      // (máximo 36 caracteres; un UUID ocupa exactamente 36).
-      externalPaymentId: randomUUID(),
+      // external_payment_id: identificador propio, distinto en cada intento, que Nave devuelve en la notificación
+      // (máximo 36 caracteres: del UUID entra una parte).
+      externalPaymentId: `contacto-${contacto.id}-${randomUUID()}`.slice(0, 36),
       amount: pago.monto,
       // El nombre y la descripción del producto viajan en la notificación y nos
       // permiten reconstruir la venta en el webhook (descripción => pago_modalidad).
