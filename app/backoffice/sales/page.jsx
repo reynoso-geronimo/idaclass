@@ -1,10 +1,8 @@
-import { getAllVentasFromDB } from "@/app/actions";
+import { getVentas } from "../consultas";
 import { DataTable } from "../data-table"
 import { columns } from "./columns";
-export const revalidate = 1
 const page =async () => {
-  const ventas = await  getAllVentasFromDB()
-  console.log(ventas);
+  const ventas = await getVentas()
   return (
     <main className='container'>
        <DataTable columns={columns} data={ventas}/>

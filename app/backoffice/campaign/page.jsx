@@ -1,10 +1,8 @@
-import { getAllContactosFromDB } from "@/app/actions";
+import { getContactos } from "../consultas";
 import { DataTable } from "../data-table";
 import { columns, ExportButton } from "./columns";
-export const revalidate = 1;
 const page = async () => {
-  const Contacto = await getAllContactosFromDB();
-  console.log(Contacto);
+  const Contacto = await getContactos();
   return (
     <main>
       <div className="container pt-2">

@@ -1,12 +1,10 @@
 import React from 'react'
 import { DataTable } from './data-table'
-import { getAllUsers } from '../actions';
 import { columns } from './columns';
-export const revalidate = 1
+import { getUsuarios } from './consultas';
 
 const page =async () => {
-  const users = await  getAllUsers()
-  console.log(users);
+  const users = await getUsuarios()
   return (
     <main className='container'>
     

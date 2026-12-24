@@ -13,7 +13,6 @@ import checkoutNodeJssdk from "@paypal/checkout-server-sdk";
 import User from "@/models/User";
 import Speaker from "@/models/Speaker";
 import Contacto from "@/models/Contacto";
-import RegistroEvento from "@/models/RegistroEvento";
 import { createNavePaymentRequest } from "@/lib/nave";
 import { randomUUID } from "crypto";
 
@@ -423,26 +422,6 @@ export async function getVentasFromDB(id) {
     console.log(error);
   }
 }
-export async function getAllVentasFromDB() {
-  try {
-    const response = await Venta.findAll();
-    const data = response.map(venta => venta.toJSON());
-
-    return data;
-  } catch (error) {
-    console.log(error);
-  }
-}
-
-export async function getAllUsers() {
-  try {
-    const response = await User.findAll();
-    const data = response.map(user => user.toJSON());
-    return data;
-  } catch (error) {
-    console.log(error);
-  }
-}
 
 export async function createContacto(formData) {
   try {
@@ -463,28 +442,5 @@ export async function createContacto(formData) {
   } catch (error) {
     console.error("Error creating contacto:", error);
     throw error;
-  }
-}
-export async function getAllContactosFromDB() {
-  try {
-    const response = await Contacto.findAll();
-    const data = response.map(contacto => contacto.toJSON());
-
-    return data;
-  } catch (error) {
-    console.log(error);
-  }
-}
-
-export async function getAllRegistrosEventoFromDB() {
-  try {
-    const response = await RegistroEvento.findAll({
-      order: [['created_at', 'DESC']]
-    });
-    const data = response.map(registro => registro.toJSON());
-
-    return data;
-  } catch (error) {
-    console.log(error);
   }
 }

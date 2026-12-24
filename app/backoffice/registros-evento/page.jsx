@@ -1,12 +1,10 @@
-import { getAllRegistrosEventoFromDB } from "@/app/actions";
+import { getRegistrosEvento } from "../consultas";
 import { DataTable } from "../data-table";
 import { columns, ExportButton } from "./columns";
 
-export const revalidate = 1;
-
 const page = async () => {
-  const registros = await getAllRegistrosEventoFromDB();
-  
+  const registros = await getRegistrosEvento();
+
   return (
     <main>
       <div className="container pt-2">
