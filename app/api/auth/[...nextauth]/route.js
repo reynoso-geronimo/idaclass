@@ -1,4 +1,4 @@
-import { DEL_CHECKOUT, esBorrador } from '@/lib/compra';
+import { DEL_CHECKOUT, guardarCuenta } from '@/lib/compra';
 import User from '@/models/User';
 import NextAuth from 'next-auth';
 import GoogleProvider from 'next-auth/providers/google';
@@ -38,13 +38,13 @@ const handler = NextAuth({
           });
           if (dbUser) {
 
-            // La contraseña de las cuentas que creó una compra es el documento: vale con puntos o ceros adelante, que no se
-            // guardan. La que eligió una persona vale solo como la escribió.
-            const clave = dbUser.provider === DEL_CHECKOUT
-              ? credentials.password.replace(/\D/g, "").replace(/^0+/, "")
-              : credentials.password
+            // La contraseña de las cuentas que creó una compra es el documento: el que escribió en esa compra y, si después lo
+            // corrigió en otra, también el nuevo. Vale con puntos o ceros adelante, que no se guardan.
+            // La que eligió una persona vale solo como la escribió.
+            const conDocumento = dbUser.provider === DEL_CHECKOUT
+            const clave = conDocumento ? credentials.password.replace(/\D/g, "").replace(/^0+/, "") : credentials.password
             // Las cuentas de Google pueden no tener contraseña.
-            if (dbUser.password && bcrypt.compareSync(clave, dbUser.password)) {
+            if ((conDocumento && clave === String(dbUser.dni)) || (dbUser.password && bcrypt.compareSync(clave, dbUser.password))) {
               dbUser.name = dbUser.username
               dbUser.given_name = dbUser.given_name
               dbUser.family_name = dbUser.family_name
@@ -63,27 +63,19 @@ const handler = NextAuth({
         }
 
         if (credentials.method === "register") {
-          const dbUser = await User.findOne({
-            where: {
-              email: credentials.email
-            }
-          });
           // La cuenta de una compra que no se pagó se puede tomar: cambian el nombre y la contraseña. El teléfono, el
           // documento y el domicilio quedan, porque el pago puede estar por confirmarse.
-          if (!dbUser || (await esBorrador(dbUser))) {
-            const hash = bcrypt.hashSync(credentials.password, 10)
-            const datos = {
-              email: credentials.email,
-              username: credentials.given_name + " " + credentials.family_name,
-              password: hash,
-              given_name: credentials?.given_name,
-              family_name: credentials?.family_name,
-              provider: null,
-            };
-            const user = await (dbUser ? dbUser.update(datos) : User.create(datos));
-            user.name = user.username
-            return user
-          } else return null
+          const { usuario, guardada } = await guardarCuenta({
+            email: credentials.email,
+            username: credentials.given_name + " " + credentials.family_name,
+            password: bcrypt.hashSync(credentials.password, 10),
+            given_name: credentials.given_name,
+            family_name: credentials.family_name,
+            provider: null,
+          });
+          if (!guardada) return null
+          usuario.name = usuario.username
+          return usuario
         }
         else {
           // If you return null then an error will be displayed advising the user to check their details.
@@ -126,20 +118,18 @@ const handler = NextAuth({
       if (profile) {
 
         try {
-          const userExists = await User.findOne({ where: { email: profile.email } });
-          if (!userExists) {
-            await User.create({
+          await guardarCuenta(
+            {
               email: profile.email,
               username: profile.name,
               given_name: profile?.given_name,
               family_name: profile?.family_name,
               provider: account.provider
-            });
-          } else if (await esBorrador(userExists)) {
+            },
             // La creó una compra sin pagar y ahora ingresó su dueño: ya no se puede tomar ni cambiar sin iniciar sesión.
             // El documento que tiene de contraseña pudo ser de otra persona: deja de servir.
-            await userExists.update({ provider: account.provider, password: null });
-          }
+            { provider: account.provider, password: null }
+          );
 
           return true
         } catch (error) {

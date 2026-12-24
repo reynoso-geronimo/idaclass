@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { getProviders, signIn, useSession } from "next-auth/react";
@@ -110,6 +111,7 @@ export default function Formulario({ curso, pagos, usuario }) {
       family_name: apellido,
     });
     if (alta?.error === "CredentialsSignin") {
+      flushSync(() => setEnviando(null)); // con los campos deshabilitados no se puede llevar el foco al email
       const message = "Ya hay una cuenta con este email. Destildá “Elegir una contraseña” y la compra queda en esa cuenta, o iniciá sesión.";
       form.setError("email", { message }, { shouldFocus: true });
       return false;
@@ -127,13 +129,11 @@ export default function Formulario({ curso, pagos, usuario }) {
       toast.warning(`Ahora la compra va a quedar en la cuenta ${cuenta}. Si está bien, volvé a tocar “Pagar con Nave”.`);
       return;
     }
+    const foco = document.activeElement; // al deshabilitar los campos se pierde
     setEnviando({ cuenta });
     const seRegistra = conClave && !cuenta;
     try {
-      if (seRegistra && !(await crearLaCuenta({ ...datos, password }))) {
-        setEnviando(null);
-        return;
-      }
+      if (seRegistra && !(await crearLaCuenta({ ...datos, password }))) return;
       const { url, error } = await iniciarCompra(curso, datos, {
         cuenta: seRegistra ? datos.email : cuenta,
         pago: pagos.find(({ modalidad }) => modalidad === datos.pagoModalidad),
@@ -148,7 +148,8 @@ export default function Formulario({ curso, pagos, usuario }) {
       console.error(error);
       toast.error("No pudimos iniciar el pago. Probá de nuevo y, si sigue igual, actualizá la página.");
     }
-    setEnviando(null);
+    flushSync(() => setEnviando(null));
+    if (document.activeElement === document.body) foco?.focus({ preventScroll: true });
   };
 
   return (
@@ -175,8 +176,9 @@ export default function Formulario({ curso, pagos, usuario }) {
           onChange={() => guardarComprador({ ...form.getValues(), cuenta })}
         >
           {/* Hasta que carga el JavaScript no se puede escribir ni enviar: React puede descartar lo que se haya escrito
-              antes, y el navegador recargaría la página con los datos en la URL. */}
-          <fieldset disabled={!form.formState.isReady} className="min-w-0 space-y-8">
+              antes, y el navegador recargaría la página con los datos en la URL.
+              Mientras se procesa tampoco: ya se mandó lo que se ve. */}
+          <fieldset disabled={!form.formState.isReady || !!enviando} className="min-w-0 space-y-8">
             <div>
               {CAMPOS.filter(({ name }) => !(cuenta && name === "email")).map(campo => (
                 <Campo key={campo.name} control={form.control} {...campo} />
@@ -242,7 +244,6 @@ export default function Formulario({ curso, pagos, usuario }) {
 
             <Button
               type="submit"
-              disabled={!!enviando}
               className="w-full rounded-lg flex justify-center gap-6 items-center font-bold"
             >
               {enviando ? (
