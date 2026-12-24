@@ -1,8 +1,9 @@
 "use server";
 
 import { randomUUID } from "crypto";
-import { armarCompra, cuentaDelInvitado, usuarioDeLaSesion } from "@/lib/compra";
+import { armarCompra, cuentaDelInvitado, esBorrador, usuarioDeLaSesion } from "@/lib/compra";
 import { createNavePaymentRequest } from "@/lib/nave";
+import Contacto from "@/models/Contacto";
 import { esquemaCompra, esquemaInvitado } from "./esquema";
 
 /**
@@ -10,21 +11,25 @@ import { esquemaCompra, esquemaInvitado } from "./esquema";
  * Devuelve { url } para ir a pagar, o { error } para mostrar.
  * La venta queda en la cuenta con la que ingresó. Si no ingresó, en la de su email, que se crea si no existe.
  * Del navegador solo se toma qué curso es y lo que la persona completó: el precio y la cuenta se resuelven acá.
- *  - cuenta: el email de la cuenta en la que la página dijo que iba a quedar la compra, si dijo alguna.
+ *  - visto: lo que mostraba la página al tocar el botón: { cuenta, pago }, el email con el que ingresó (si ingresó) y la
+ *    forma de pago que eligió, con su precio. Solo se compara: si ya no es así, tiene que verlo antes de pagar.
  */
-export async function iniciarCompra(curso, formData, cuenta) {
+export async function iniciarCompra(curso, formData, visto) {
   try {
     const [compra, usuario] = await Promise.all([armarCompra(curso), usuarioDeLaSesion()]);
-    // En otra pestaña pudo cerrar la sesión, y la compra no quedaría en la cuenta que dice la página. O pudo ingresar
-    // otra persona: la compra no puede ir a su cuenta ni cambiarle los datos.
-    if (cuenta && usuario?.email !== cuenta) {
+    // En otra pestaña pudo ingresar, salir o cambiar de cuenta: la compra no puede ir a una que la página no nombra, ni
+    // cambiarle los datos.
+    if ((usuario?.email ?? null) !== (visto?.cuenta ?? null)) {
       return { error: "Tu sesión cambió. Actualizá la página y probá de nuevo." };
     }
 
     const datos = (usuario ? esquemaCompra : esquemaInvitado).safeParse(formData).data;
-    const pago = compra?.pagos.find(p => p.modalidad === datos?.pagoModalidad);
+    const pago = compra?.pagos.find(
+      ({ modalidad, titulo, monto }) =>
+        modalidad === datos?.pagoModalidad && titulo === visto?.pago?.titulo && monto === visto.pago.monto
+    );
     // Los datos ya los validó el formulario: si algo no sirve, es que el curso cambió con la página abierta.
-    if (!pago) return { error: "Actualizá la página y probá de nuevo." };
+    if (!pago) return { error: "El curso o su precio cambiaron. Actualizá la página y probá de nuevo." };
 
     // Antes de mandar a pagar: si no se puede guardar quién compra, no se cobra.
     const nombre = `${datos.nombre} ${datos.apellido}`;
@@ -40,6 +45,20 @@ export async function iniciarCompra(curso, formData, cuenta) {
       dni: datos.dni,
       dob: new Date(datos.dob),
     };
+    const producto = `${compra.nombre} - ${compra.modalidad} - ${compra.tipo}`;
+    // En la cuenta estos datos pueden no guardarse, si no ingresó y ya estaba en uso, o cambiarlos otra compra con ese
+    // email antes de que se confirme el pago. Por eso el nombre, el email y el teléfono quedan también como contacto
+    // (CAMPAÑA, en el backoffice), sin repetir una fila igual.
+    if (!usuario || (await esBorrador(usuario))) {
+      const contacto = {
+        nombre: datos.nombre,
+        apellido: datos.apellido,
+        email: usuario?.email ?? datos.email,
+        telefono: datos.telefono,
+        curso: producto,
+      };
+      if (!(await Contacto.count({ where: contacto }))) await Contacto.create(contacto);
+    }
     const comprador = await (usuario ? usuario.update(perfil) : cuentaDelInvitado(datos.email, perfil));
 
     const intencion = await createNavePaymentRequest({
@@ -49,7 +68,7 @@ export async function iniciarCompra(curso, formData, cuenta) {
       amount: pago.monto,
       // El nombre y la descripción del producto viajan en la notificación y nos
       // permiten reconstruir la venta en el webhook (descripción => pago_modalidad).
-      productName: `${compra.nombre} - ${compra.modalidad} - ${compra.tipo}`,
+      productName: producto,
       productDescription: pago.modalidad,
       buyer: {
         user_id: String(comprador.id),

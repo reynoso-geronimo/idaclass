@@ -79,10 +79,13 @@ export default function Formulario({ curso, pagos, usuario }) {
 
   useEffect(() => {
     // Lo que ya había escrito en esta pestaña vale más que el nombre de la cuenta. El email es siempre el de la cuenta.
-    const guardado = leerComprador(usuario?.email);
+    const guardado = leerComprador(cuenta);
     const valores = { ...form.getValues() };
     for (const { name } of CAMPOS) valores[name] = guardado[name] || valores[name];
-    if (usuario) valores.email = usuario.email;
+    if (cuenta) {
+      valores.email = cuenta;
+      guardarComprador({ ...guardado, cuenta }); // lo que escribió antes de ingresar pasa a ser de esta cuenta
+    }
     // La forma de pago solo si este curso la tiene: pudo elegirla para otro.
     if (pagos.some(pago => pago.modalidad === guardado.pagoModalidad)) valores.pagoModalidad = guardado.pagoModalidad;
     form.reset(valores);
@@ -113,17 +116,28 @@ export default function Formulario({ curso, pagos, usuario }) {
     }
     if (!alta?.ok) throw new Error("No se pudo crear la cuenta");
     setCuentaCreada(email);
+    guardarComprador({ ...form.getValues(), cuenta: email });
     return true;
   };
 
   const pagar = async ({ password, confirm, ...datos }) => {
+    // Si ingresó en otra pestaña, esta cambia de cuenta sola y el cartel, arriba de todo, puede no estar a la vista.
+    if (cuenta && form.getValues("email") !== cuenta) {
+      form.setValue("email", cuenta);
+      toast.warning(`Ahora la compra va a quedar en la cuenta ${cuenta}. Si está bien, volvé a tocar “Pagar con Nave”.`);
+      return;
+    }
     setEnviando({ cuenta });
+    const seRegistra = conClave && !cuenta;
     try {
-      if (conClave && !cuenta && !(await crearLaCuenta({ ...datos, password }))) {
+      if (seRegistra && !(await crearLaCuenta({ ...datos, password }))) {
         setEnviando(null);
         return;
       }
-      const { url, error } = await iniciarCompra(curso, datos, cuenta);
+      const { url, error } = await iniciarCompra(curso, datos, {
+        cuenta: seRegistra ? datos.email : cuenta,
+        pago: pagos.find(({ modalidad }) => modalidad === datos.pagoModalidad),
+      });
       if (!formulario.current) return; // ya se fue a otra página, o al checkout de otro curso
       if (url) {
         window.location.assign(url); // el botón queda en espera hasta que abre Nave

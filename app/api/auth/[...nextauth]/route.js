@@ -38,10 +38,13 @@ const handler = NextAuth({
           });
           if (dbUser) {
 
-            // Las cuentas de Google pueden no tener contraseña. La de las que creó una compra es el documento: vale con
-            // puntos o ceros adelante, que no se guardan.
-            const claves = [credentials.password, credentials.password.replace(/\D/g, "").replace(/^0+/, "")]
-            if (dbUser.password && claves.some(clave => clave && bcrypt.compareSync(clave, dbUser.password))) {
+            // La contraseña de las cuentas que creó una compra es el documento: vale con puntos o ceros adelante, que no se
+            // guardan. La que eligió una persona vale solo como la escribió.
+            const clave = dbUser.provider === DEL_CHECKOUT
+              ? credentials.password.replace(/\D/g, "").replace(/^0+/, "")
+              : credentials.password
+            // Las cuentas de Google pueden no tener contraseña.
+            if (dbUser.password && bcrypt.compareSync(clave, dbUser.password)) {
               dbUser.name = dbUser.username
               dbUser.given_name = dbUser.given_name
               dbUser.family_name = dbUser.family_name
@@ -65,7 +68,8 @@ const handler = NextAuth({
               email: credentials.email
             }
           });
-          // La cuenta de una compra que no se pagó se puede tomar, pero vacía: esos datos los pudo escribir otra persona.
+          // La cuenta de una compra que no se pagó se puede tomar: cambian el nombre y la contraseña. El teléfono, el
+          // documento y el domicilio quedan, porque el pago puede estar por confirmarse.
           if (!dbUser || (await esBorrador(dbUser))) {
             const hash = bcrypt.hashSync(credentials.password, 10)
             const datos = {
@@ -75,13 +79,6 @@ const handler = NextAuth({
               given_name: credentials?.given_name,
               family_name: credentials?.family_name,
               provider: null,
-              pais: null,
-              estado_provincia: null,
-              localidad: null,
-              direccion: null,
-              telefono: null,
-              dni: null,
-              dob: null,
             };
             const user = await (dbUser ? dbUser.update(datos) : User.create(datos));
             user.name = user.username
@@ -138,11 +135,10 @@ const handler = NextAuth({
               family_name: profile?.family_name,
               provider: account.provider
             });
-          } else if (userExists.provider === DEL_CHECKOUT) {
-            // La creó una compra y ahora ingresó su dueño: ya no se puede tomar ni cambiar sin iniciar sesión.
-            // Si todavía no se pagó, el documento que tiene de contraseña pudo ser de otra persona: deja de servir.
-            const password = (await esBorrador(userExists)) ? null : userExists.password;
-            await userExists.update({ provider: account.provider, password });
+          } else if (await esBorrador(userExists)) {
+            // La creó una compra sin pagar y ahora ingresó su dueño: ya no se puede tomar ni cambiar sin iniciar sesión.
+            // El documento que tiene de contraseña pudo ser de otra persona: deja de servir.
+            await userExists.update({ provider: account.provider, password: null });
           }
 
           return true
