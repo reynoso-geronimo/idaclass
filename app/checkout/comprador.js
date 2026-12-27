@@ -10,7 +10,7 @@ const CLAVE = "ida-comprador";
 // vuelve con "Atrás" desde /gracias-compra: lo que se guardó antes de esa hora no se usa.
 const BORRADO = "ida-comprador-borrado";
 
-export function guardarComprador({ password, confirm, ...datos }) {
+export function guardarComprador(datos) {
   // Las landings mandan solo cuatro datos: si es la misma persona, no se pierde el resto de lo que ya había escrito.
   const previo = leerComprador(datos.cuenta);
   const mismaPersona = ["nombre", "apellido", "email"].every(campo => previo[campo] === datos[campo]);

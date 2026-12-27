@@ -35,11 +35,3 @@ export const esquemaCompra = z.object({
 export const esquemaInvitado = esquemaCompra.extend({
   email: texto("Ingresá tu email").email("Ingresá un email válido"),
 });
-
-// Solo del lado del navegador: la contraseña la guarda next-auth, igual que en /signin.
-export const esquemaInvitadoConClave = esquemaInvitado
-  .extend({
-    password: z.string().min(8, "Usá al menos 8 caracteres"),
-    confirm: z.string(),
-  })
-  .refine(datos => datos.password === datos.confirm, { message: "Las contraseñas no coinciden", path: ["confirm"] });
