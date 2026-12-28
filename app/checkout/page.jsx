@@ -3,6 +3,7 @@ import { Clock, MapPin } from "lucide-react";
 import { BotonHome, IconoWhatsApp } from "@/app/(home)/_components/ui";
 import { SEDES, WHATSAPP, textoSede } from "@/app/personal-trainer/_components/datos";
 import { armarCompra, usuarioDeLaSesion } from "@/lib/compra";
+import { CursosFormacion, Horario, Sede } from "@/models/assosiations";
 import Formulario from "./formulario";
 import Marco, { enlace, tarjeta } from "./marco";
 
@@ -10,16 +11,29 @@ import Marco, { enlace, tarjeta } from "./marco";
 // (cuentaDelInvitado, en lib/compra.js), y no hace falta ser esa persona para saberlo.
 const quienEs = ({ given_name, family_name, email }) => ({ nombre: given_name ?? "", apellido: family_name ?? "", email });
 
-/** La sede que trae el link. De las de /personal-trainer se sabe también la dirección y el horario. */
-function Sede({ lugar, elegir }) {
-  const sede = SEDES.find(s => textoSede(s) === lugar);
+/** Si la página del curso muestra sus sedes (#sedes): las que tienen un horario cargado para ese curso. */
+async function tieneSedes(nombre) {
+  const curso = { model: CursosFormacion, where: { nombre }, required: true };
+  return (await Sede.count({ include: [{ model: Horario, required: true, include: [curso] }] })) > 0;
+}
+
+/**
+ * La sede que trae el link.
+ *  - sede: su dirección, horario e inicio, si se saben.
+ *  - elegir: a dónde ir para elegirla o cambiarla; sin eso, no se ofrece.
+ */
+function TarjetaSede({ lugar, sede, elegir }) {
   return (
     <section className={tarjeta} aria-label="Tu sede">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold leading-[1.2] tracking-[-0.02em] text-home-fondo">{lugar || "Todavía no elegiste sede"}</h2>
-        <Link href={elegir} className={`${enlace} shrink-0 py-2.5 text-[14.5px]`}>
-          {lugar ? "Cambiar sede" : "Elegir sede"}
-        </Link>
+        <h2 className="text-lg font-bold leading-[1.2] tracking-[-0.02em] text-home-fondo">
+          {lugar || (elegir ? "Todavía no elegiste sede" : "Sede a confirmar")}
+        </h2>
+        {elegir && (
+          <Link href={elegir} className={`${enlace} shrink-0 py-2.5 text-[14.5px]`}>
+            {lugar ? "Cambiar sede" : "Elegir sede"}
+          </Link>
+        )}
       </div>
       {sede && (
         <div className="mt-2 grid gap-3.5 rounded-xl bg-home-luz px-3.5 py-3 text-[14px] leading-[1.45] text-home-fondo">
@@ -84,11 +98,18 @@ export default async function CheckoutPage({ searchParams }) {
   const consulta = [`Hola, me estoy inscribiendo al curso de ${compra.nombre} (${modalidad}) y tengo una duda.`];
   if (compra.lugar) consulta.push(`Sede: ${compra.lugar}`);
   const esFormacion = compra.tipo === "CURSO DE FORMACION";
-  // Personal Trainer tiene su propia página, con otro selector de sede.
-  const landing = esFormacion && compra.nombre === "Personal Trainer";
-  const volver = landing
-    ? "/personal-trainer"
-    : `/${esFormacion ? "cursos-formacion" : "cursos-especializados"}/${encodeURIComponent(compra.nombre)}`;
+  // Personal Trainer tiene una página para cada modalidad. La presencial trae sus sedes, que no están en la base.
+  const esPersonalTrainer = esFormacion && compra.nombre === "Personal Trainer";
+  let volver = `/${esFormacion ? "cursos-formacion" : "cursos-especializados"}/${encodeURIComponent(compra.nombre)}`;
+  if (esPersonalTrainer) volver = presencial ? "/personal-trainer" : "/v3/Personal-Trainer";
+
+  let sede = null;
+  if (presencial && esPersonalTrainer) {
+    const datos = SEDES.find(s => textoSede(s) === compra.lugar);
+    sede = <TarjetaSede lugar={compra.lugar} sede={datos} elegir={`${volver}#comprar`} />;
+  } else if (presencial) {
+    sede = <TarjetaSede lugar={compra.lugar} elegir={(await tieneSedes(compra.nombre)) && `${volver}#sedes`} />;
+  }
 
   return (
     <Marco
@@ -105,7 +126,7 @@ export default async function CheckoutPage({ searchParams }) {
         usuario={usuario && quienEs(usuario)}
         titulo={compra.nombre}
         presencial={presencial}
-        sede={presencial && <Sede lugar={compra.lugar} elegir={volver + (landing ? "#comprar" : "#sedes")} />}
+        sede={sede}
         ayuda={
           <a
             href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(consulta.join("\n"))}`}
