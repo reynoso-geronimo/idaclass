@@ -43,10 +43,13 @@ const variantes = {
     "border border-[rgb(245_248_251/0.25)] bg-[rgb(245_248_251/0.06)] text-home-blanco hover:bg-[rgb(245_248_251/0.12)]",
 };
 
+/** Las clases del botón, para usarlas también en uno de verdad (el de pagar, en app/checkout). */
+export const claseBoton = (variante = "celeste") => cn(btnBase, variantes[variante]);
+
 /** Botón del home sobre el Button de shadcn (asChild: siempre es un link). */
 export function BotonHome({ variante = "celeste", brillo = false, className, children, ...props }) {
   return (
-    <Button asChild className={cn(btnBase, variantes[variante], className)}>
+    <Button asChild className={cn(claseBoton(variante), className)}>
       <a {...props}>
         {brillo && variante !== "verde-borde" && (
           <span

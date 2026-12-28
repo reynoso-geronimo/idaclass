@@ -37,13 +37,8 @@ export async function iniciarCompra(curso, formData, visto) {
       username: nombre.slice(0, 255),
       given_name: datos.nombre,
       family_name: datos.apellido,
-      pais: datos.pais,
-      estado_provincia: datos.estadoprovincia,
-      localidad: datos.localidad,
-      direccion: datos.direccion,
       telefono: datos.telefono,
       dni: datos.dni,
-      dob: new Date(datos.dob),
     };
     const producto = `${compra.nombre} - ${compra.modalidad} - ${compra.tipo}`;
     // La cuenta guarda los datos de una sola compra, y otra con ese email los puede cambiar antes de que se confirme este
@@ -74,12 +69,6 @@ export async function iniciarCompra(curso, formData, visto) {
         user_email: comprador.email,
         doc_type: "DNI",
         doc_number: datos.dni,
-        billing_address: {
-          street_1: datos.direccion,
-          city: datos.localidad,
-          region: datos.estadoprovincia,
-          country: "AR",
-        },
       },
       callbackUrl: `${process.env.NAVE_BACK_URL || process.env.NEXTAUTH_URL}/gracias-compra`,
     });

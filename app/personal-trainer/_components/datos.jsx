@@ -29,6 +29,9 @@ export const COMPRA = {
   garantias: ["Pago seguro con Nave", "Botón de arrepentimiento"],
 };
 
+/** La sede como viaja en el link y queda en la venta. El checkout la reconoce por este texto. */
+export const textoSede = ({ gimnasio, lugar }) => `${gimnasio} (${lugar})`;
+
 /**
  * A dónde lleva "Inscribirme ahora" con una sede elegida: el checkout del sitio (app/checkout), el mismo que usa
  * la página del curso para la modalidad presencial. El monto lo calcula el checkout desde la base
@@ -37,7 +40,7 @@ export const COMPRA = {
 export function linkInscripcion(sede) {
   const params = new URLSearchParams({
     modalidad: "PRESENCIAL",
-    sede: `${sede.gimnasio} (${sede.lugar})`,
+    sede: textoSede(sede),
     nombre: "Personal Trainer",
     tipo: "CURSO DE FORMACION",
   });
