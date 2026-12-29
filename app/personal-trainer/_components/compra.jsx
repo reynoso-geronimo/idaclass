@@ -13,16 +13,24 @@ import { COMPRA, MENSAJES, PREGUNTAS, SEDES, WHATSAPP, ZONAS, linkInscripcion, m
  *  - "Inscribirme ahora" del bloque: con sede elegida va al checkout; sin sede, pide elegirla.
  *  - "Inscribirme ahora" de afuera (BotonIrCompra): lleva al bloque de compra más cercano.
  *  - Los WhatsApp del asesor suman la sede elegida.
- *  - hoy: la fecha con la que se armó la página. Puede ser de hace unas horas: al cargar se usa la de ahora, para no
- *    ofrecer un descuento que ya venció.
+ *  - hoy: la fecha con la que se armó la página. Puede ser de hace unas horas: al cargar se usa la de ahora, y se sigue
+ *    mirando mientras está abierta, para no ofrecer un descuento que ya venció.
  */
 
 const CompraContext = createContext({ hoy: "", zona: "", sede: "", elegirZona: () => {}, elegirSede: () => {} });
 const CLAVE = "ida-pt-sede";
-const sinCambios = () => () => {};
+/** Vuelve a mirar la fecha cada 15 segundos y al volver a la pestaña, que mientras no se ve puede quedar en pausa. */
+const seguirFecha = (mirar) => {
+  const reloj = setInterval(mirar, 15000);
+  document.addEventListener("visibilitychange", mirar);
+  return () => {
+    clearInterval(reloj);
+    document.removeEventListener("visibilitychange", mirar);
+  };
+};
 
 export function CompraProvider({ hoy: armada, children }) {
-  const hoy = useSyncExternalStore(sinCambios, hoyArgentina, () => armada);
+  const hoy = useSyncExternalStore(seguirFecha, hoyArgentina, () => armada);
   const [zona, setZona] = useState("");
   const [sede, setSede] = useState("");
 
