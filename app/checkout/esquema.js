@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MEDIOS } from "@/lib/preventa";
 
 // Validación de la compra: la usan el formulario (para marcar los campos) y la acción del servidor (para cobrar).
 const texto = mensaje => z.string().trim().min(1, mensaje).max(255, "Es demasiado largo");
@@ -19,6 +20,8 @@ export const esquemaCompra = z.object({
   telefono: numeros(8, 15, "Ingresá tu WhatsApp con código de área"),
   dni: numeros(5, 15, "Ingresá tu número de documento, sin letras"),
   pagoModalidad: z.enum(["Pago total", "Pago en cuotas"], { message: "Elegí una forma de pago" }),
+  // Solo en los cursos que se pueden pagar por transferencia. Ahí el formulario lo exige.
+  medio: z.enum(MEDIOS, { message: "Elegí transferencia o tarjeta para seguir" }).optional(),
 });
 
 export const esquemaInvitado = esquemaCompra.extend({

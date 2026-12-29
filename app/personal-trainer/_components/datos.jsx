@@ -8,20 +8,23 @@
  *  - Sin los recuadros "se completa con el equipo" ni los "a confirmar" del demo.
  */
 
+import { conPreventa, fechaLarga, formasDePago } from "@/lib/preventa";
+
 export const WHATSAPP = "5491152594355";
 
 export const MENSAJES = {
   asesor: "Hola, quiero hablar con un asesor por el curso de Personal Trainer. Vi la web.",
 };
 
-// BLOQUE DE COMPRA. Precios, cuotas e inicio se cambian solo acá (también los usa la pregunta de medios de pago).
+// BLOQUE DE COMPRA. El precio, las cuotas y el inicio se cambian acá, y el descuento de la primera cuota y el recargo, en
+// lib/preventa.js. También los usan las preguntas frecuentes.
 export const COMPRA = {
   etiqueta: "Pre Venta exclusiva 2027",
-  lista: "$ 1.120.000", // precio de lista: va tachado
+  lista: 1120000, // precio de lista: va tachado
   descuento: "-25% OFF",
   cuotas: 7,
-  cuota: "$120.000",
-  precio: "$840.000",
+  cuota: 120000,
+  precio: 840000,
   inicio: "Abril 2027",
   cupos: "Cupos limitados",
   modalidad: "Presencial",
@@ -29,13 +32,25 @@ export const COMPRA = {
   garantias: ["Pago seguro con Nave", "Botón de arrepentimiento"],
 };
 
+export const pesos = monto => `$${monto.toLocaleString("es-AR")}`;
+
+/** Lo que se paga según la fecha (hoyArgentina), igual que en el checkout. */
+export function montos(hoy) {
+  const pagos = conPreventa(formasDePago({ unPago: COMPRA.precio, cuota: COMPRA.cuota, cuotas: COMPRA.cuotas }), hoy);
+  const de = medio => {
+    const [enCuotas, unPago] = pagos.filter(pago => pago.medio === medio);
+    return { enCuotas, unPago };
+  };
+  return { transferencia: de("transferencia"), tarjeta: de("tarjeta") };
+}
+
 /** La sede como viaja en el link y queda en la venta. El checkout la reconoce por este texto. */
 export const textoSede = ({ gimnasio, lugar }) => `${gimnasio} (${lugar})`;
 
 /**
  * A dónde lleva "Inscribirme ahora" con una sede elegida: el checkout del sitio (app/checkout), el mismo que usa
  * la página del curso para la modalidad presencial. El monto lo calcula el checkout desde la base
- * (precio_presencial con 25 % y las cuotas del curso): tiene que coincidir con COMPRA.
+ * (precio_presencial con 25 % y las cuotas del curso, con las condiciones de lib/preventa.js): tiene que coincidir con COMPRA.
  */
 export function linkInscripcion(sede) {
   const params = new URLSearchParams({
@@ -195,8 +210,30 @@ export const CERTIFICADOS = [
 
 // El equipo docente es el mismo del home: DOCENTES y AREAS_DOCENTES de app/(home)/_components/datos.jsx.
 
+// Las dos respuestas que hablan de precios, según la fecha.
+function beneficios(hoy) {
+  const { descuento, monto } = montos(hoy).transferencia.enCuotas;
+  const primera = descuento
+    ? ` Además, si te inscribís hasta el ${fechaLarga(descuento.hasta)} tenés un ${descuento.porciento}% menos en la primera cuota: pagás ${pesos(monto)}.`
+    : "";
+  return `¡Sí! Tenés un 25% de descuento aplicado a todas las cuotas, además de cuotas fijas, congelando el valor en ${pesos(COMPRA.cuota)} mensuales (promoción exclusiva en preventa, ahorrás ${pesos(COMPRA.lista - COMPRA.precio)}).${primera} Accedés a clases exclusivas de verano y asegurás tu cupo: una vez que se llenan, se cierra la inscripción.`;
+}
+function mediosDePago(hoy) {
+  const { enCuotas, unPago } = montos(hoy).transferencia;
+  const { recargo } = montos(hoy).tarjeta.enCuotas;
+  const { descuento } = enCuotas;
+  return [
+    `Podés pagar por transferencia bancaria o con tarjeta, con pago seguro a través de Nave: ${COMPRA.cuotas} cuotas de ${pesos(COMPRA.cuota)} u ${pesos(COMPRA.precio)} en un solo pago (25% de descuento aplicado).`,
+    descuento && `Hasta el ${fechaLarga(descuento.hasta)}, la primera cuota queda en ${pesos(enCuotas.monto)} y el pago único, en ${pesos(unPago.monto)}.`,
+    recargo && `Con tarjeta se suma un ${recargo}% de recargo.`,
+    "En la web pagás la primera cuota o el curso completo; las demás cuotas las coordina administración con vos.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 // Preguntas frecuentes (doc del 17/12). r puede ser un texto o JSX.
-export const PREGUNTAS = [
+export const preguntas = hoy => [
   {
     p: "¿El curso es 100% presencial?",
     r: "El curso es híbrido: vas a tener 2 hs de práctica por semana en tu gimnasio sede, con alumnos reales y un docente a cargo. La teoría la ves a tu ritmo en el campus virtual.",
@@ -220,10 +257,10 @@ export const PREGUNTAS = [
   { p: "¿Qué aval tiene el curso y la certificación?", r: "Certificación IdaClass con autenticación QR." },
   {
     p: "¿Hay beneficios si me anoto ahora?",
-    r: `¡Sí! Tenés un 25% de descuento aplicado a todas las cuotas, además de cuotas fijas sin interés, congelando el valor en ${COMPRA.cuota} mensuales (promoción exclusiva en preventa, ahorrás $280.000). Accedés a clases exclusivas de verano y asegurás tu cupo: una vez que se llenan, se cierra la inscripción.`,
+    r: beneficios(hoy),
   },
   {
     p: "¿Cuáles son los medios de pago?",
-    r: `Pago seguro a través de Nave: ${COMPRA.cuotas} cuotas de ${COMPRA.cuota} sin interés u ${COMPRA.precio} en un solo pago (25% de descuento aplicado).`,
+    r: mediosDePago(hoy),
   },
 ];

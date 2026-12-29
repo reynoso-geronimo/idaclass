@@ -24,7 +24,7 @@ import {
   tarjetaHover,
 } from "@/app/(home)/_components/ui";
 import BloqueCompra, { BotonAsesor, BotonIrCompra } from "./compra";
-import { APRENDER, CERTIFICADOS, CIFRAS, CURSAR, PREGUNTAS } from "./datos";
+import { APRENDER, CERTIFICADOS, CIFRAS, CURSAR, preguntas } from "./datos";
 
 /** Las secciones de la landing que no necesitan estado propio. El orden lo arma page.jsx. */
 
@@ -347,7 +347,7 @@ export function EquipoDocente() {
 }
 
 /** 10 · ¿Tenés dudas? */
-export function Dudas() {
+export function Dudas({ hoy }) {
   return (
     <section id="dudas" className={cn("relative overflow-x-clip", bloque)}>
       <Disco className="-right-[200px] bottom-0 w-[440px] text-[rgb(14_74_99/0.14)]" />
@@ -365,7 +365,7 @@ export function Dudas() {
           </div>
         </div>
         <Accordion type="single" collapsible className="mt-7 grid gap-2.5 lg:col-span-7 lg:mt-3">
-          {PREGUNTAS.map((q, i) => (
+          {preguntas(hoy).map((q, i) => (
             <Revelar key={q.p} demora={0.08 + Math.min(i, 3) * 0.04}>
               <Desplegable value={`p${i}`} titulo={q.p}>
                 <p>{q.r}</p>

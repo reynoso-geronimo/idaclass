@@ -29,8 +29,28 @@ export function leerComprador(cuenta) {
   }
 }
 
+// Lo que muestra /transferencia: cuánto transferir y por qué inscripción, sin datos de la persona. Se guarda porque en el
+// celu, al pasar a la app del banco, el navegador puede cerrar la página y cargarla de nuevo al volver.
+const TRANSFERENCIA = "ida-transferencia";
+
+export function guardarTransferencia(datos) {
+  try {
+    sessionStorage.setItem(TRANSFERENCIA, JSON.stringify(datos));
+  } catch {}
+}
+
+/** El texto guardado, o null. Sin convertir, porque /transferencia necesita que sea siempre el mismo valor. */
+export function leerTransferencia() {
+  try {
+    return sessionStorage.getItem(TRANSFERENCIA);
+  } catch {
+    return null;
+  }
+}
+
 export function olvidarComprador() {
   try {
+    sessionStorage.removeItem(TRANSFERENCIA);
     sessionStorage.removeItem(CLAVE);
     localStorage.setItem(BORRADO, Date.now());
   } catch {}
