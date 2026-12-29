@@ -1,14 +1,15 @@
 "use server";
 
 import { randomUUID } from "crypto";
-import { armarCompra, cuentaDelInvitado, usuarioDeLaSesion } from "@/lib/compra";
+import { anotarCompra, armarCompra, cuentaDelInvitado, usuarioDeLaSesion } from "@/lib/compra";
 import { createNavePaymentRequest } from "@/lib/nave";
-import Contacto from "@/models/Contacto";
 import { esquemaCompra, esquemaInvitado } from "./esquema";
+
+const pesos = monto => `$ ${monto.toLocaleString("es-AR")}`;
 
 /**
  * Guarda los datos en la cuenta de quien compra y crea la intención de pago en Nave.
- * Devuelve { url } para ir a pagar, o { error } para mostrar.
+ * Devuelve { url } para ir a pagar, { transferencia } con lo que tiene que transferir, o { error } para mostrar.
  * La venta queda en la cuenta con la que ingresó. Si no ingresó, en la de su email, que se crea si no existe.
  * Del navegador solo se toma qué curso es y lo que la persona completó: el precio y la cuenta se resuelven acá.
  *  - visto: lo que mostraba la página al tocar el botón: { cuenta, pago }, el email con el que ingresó (si ingresó) y la
@@ -25,8 +26,10 @@ export async function iniciarCompra(curso, formData, visto) {
 
     const datos = (usuario ? esquemaCompra : esquemaInvitado).safeParse(formData).data;
     const pago = compra?.pagos.find(
-      ({ modalidad, titulo, monto }) =>
-        modalidad === datos?.pagoModalidad && titulo === visto?.pago?.titulo && monto === visto.pago.monto
+      opcion =>
+        opcion.modalidad === datos?.pagoModalidad &&
+        opcion.medio === datos.medio &&
+        JSON.stringify(opcion) === JSON.stringify(visto?.pago)
     );
     // Los datos ya los validó el formulario: si algo no sirve, es que el curso cambió con la página abierta.
     if (!pago) return { error: "El curso o su precio cambiaron. Actualizá la página y probá de nuevo." };
@@ -41,28 +44,40 @@ export async function iniciarCompra(curso, formData, visto) {
       dni: datos.dni,
     };
     const producto = `${compra.nombre} - ${compra.modalidad} - ${compra.tipo}`;
+    const transfiere = pago.medio === "transferencia";
+    const parte = pago.cuotas ? `cuota 1 de ${pago.cuotas}` : "curso completo";
+    const modalidad = pago.descuento
+      ? `${pago.modalidad} (${pago.descuento.porciento} % menos en la primera cuota)`
+      : pago.modalidad;
+    const comprador = await (usuario ? usuario.update(perfil) : cuentaDelInvitado(datos.email, perfil));
     // La cuenta guarda los datos de una sola compra, y otra con ese email los puede cambiar antes de que se confirme este
     // pago. Por eso quién hizo cada una queda también como contacto (CAMPAÑA, en el backoffice), sin repetir una fila
-    // igual, y el pago lleva su número: en VENTAS, el external_payment_id "contacto-123-…" es el ID 123 de CAMPAÑA.
+    // igual, y el pago lleva su número: en VENTAS, el external_payment_id "contacto-123-…" es el ID 123 de CAMPAÑA (en una
+    // transferencia, "contacto-123").
     const quien = {
       nombre: datos.nombre,
       apellido: datos.apellido,
       email: usuario?.email ?? datos.email,
       telefono: datos.telefono,
-      curso: producto,
+      curso: transfiere ? `${producto} - TRANSFERENCIA de ${pesos(pago.monto)} (${parte})` : producto,
     };
-    const contacto = (await Contacto.findOne({ where: quien })) ?? (await Contacto.create(quien));
-    const comprador = await (usuario ? usuario.update(perfil) : cuentaDelInvitado(datos.email, perfil));
+
+    if (transfiere) {
+      const { monto, cuotas, valor, meses } = pago;
+      const venta = { descripcion: producto, monto, pago_modalidad: modalidad, user_id: comprador.id };
+      const inscripcion = await anotarCompra(quien, venta);
+      return { transferencia: { inscripcion, curso: compra.nombre, sede: compra.lugar, monto, cuotas, valor, meses } };
+    }
 
     const intencion = await createNavePaymentRequest({
       // external_payment_id: identificador propio, distinto en cada intento, que Nave devuelve en la notificación
       // (máximo 36 caracteres: del UUID entra una parte).
-      externalPaymentId: `contacto-${contacto.id}-${randomUUID()}`.slice(0, 36),
+      externalPaymentId: `contacto-${await anotarCompra(quien)}-${randomUUID()}`.slice(0, 36),
       amount: pago.monto,
       // El nombre y la descripción del producto viajan en la notificación y nos
       // permiten reconstruir la venta en el webhook (descripción => pago_modalidad).
       productName: producto,
-      productDescription: pago.modalidad,
+      productDescription: modalidad,
       buyer: {
         user_id: String(comprador.id),
         name: nombre,

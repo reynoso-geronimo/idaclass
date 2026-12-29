@@ -23,7 +23,7 @@ import {
   tarjetaClara,
   tarjetaHover,
 } from "@/app/(home)/_components/ui";
-import BloqueCompra, { BotonAsesor, BotonIrCompra } from "./compra";
+import BloqueCompra, { BotonAsesor, BotonIrCompra, Respuesta } from "./compra";
 import { APRENDER, CERTIFICADOS, CIFRAS, CURSAR, PREGUNTAS } from "./datos";
 
 /** Las secciones de la landing que no necesitan estado propio. El orden lo arma page.jsx. */
@@ -368,7 +368,9 @@ export function Dudas() {
           {PREGUNTAS.map((q, i) => (
             <Revelar key={q.p} demora={0.08 + Math.min(i, 3) * 0.04}>
               <Desplegable value={`p${i}`} titulo={q.p}>
-                <p>{q.r}</p>
+                <p>
+                  <Respuesta n={i} />
+                </p>
               </Desplegable>
             </Revelar>
           ))}

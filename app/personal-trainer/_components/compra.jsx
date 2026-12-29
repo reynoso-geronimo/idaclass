@@ -1,10 +1,11 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useMemo, useState } from "react";
-import { ChevronDown, Clock, MapPin } from "lucide-react";
+import { createContext, useContext, useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
+import { ChevronDown, Clock, Gift, MapPin } from "lucide-react";
+import { fechaLarga, hoyArgentina } from "@/lib/preventa";
 import { cn } from "@/lib/utils";
 import { BotonHome, IconoWhatsApp } from "@/app/(home)/_components/ui";
-import { COMPRA, MENSAJES, SEDES, WHATSAPP, ZONAS, linkInscripcion } from "./datos";
+import { COMPRA, MENSAJES, PREGUNTAS, SEDES, WHATSAPP, ZONAS, linkInscripcion, montos, pesos } from "./datos";
 
 /**
  * El bloque de compra (va dos veces: portada y después del diploma) y su estado compartido:
@@ -12,12 +13,24 @@ import { COMPRA, MENSAJES, SEDES, WHATSAPP, ZONAS, linkInscripcion } from "./dat
  *  - "Inscribirme ahora" del bloque: con sede elegida va al checkout; sin sede, pide elegirla.
  *  - "Inscribirme ahora" de afuera (BotonIrCompra): lleva al bloque de compra más cercano.
  *  - Los WhatsApp del asesor suman la sede elegida.
+ *  - hoy: la fecha con la que se armó la página. Puede ser de hace unas horas: al cargar se usa la de ahora, y se sigue
+ *    mirando mientras está abierta, para no ofrecer un descuento que ya venció.
  */
 
-const CompraContext = createContext({ zona: "", sede: "", elegirZona: () => {}, elegirSede: () => {} });
+const CompraContext = createContext({ hoy: "", zona: "", sede: "", elegirZona: () => {}, elegirSede: () => {} });
 const CLAVE = "ida-pt-sede";
+/** Vuelve a mirar la fecha cada 15 segundos y al volver a la pestaña, que mientras no se ve puede quedar en pausa. */
+const seguirFecha = (mirar) => {
+  const reloj = setInterval(mirar, 15000);
+  document.addEventListener("visibilitychange", mirar);
+  return () => {
+    clearInterval(reloj);
+    document.removeEventListener("visibilitychange", mirar);
+  };
+};
 
-export function CompraProvider({ children }) {
+export function CompraProvider({ hoy: armada, children }) {
+  const hoy = useSyncExternalStore(seguirFecha, hoyArgentina, () => armada);
   const [zona, setZona] = useState("");
   const [sede, setSede] = useState("");
 
@@ -47,10 +60,17 @@ export function CompraProvider({ children }) {
     guardar(id);
   };
 
-  return <CompraContext.Provider value={{ zona, sede, elegirZona, elegirSede }}>{children}</CompraContext.Provider>;
+  return <CompraContext.Provider value={{ hoy, zona, sede, elegirZona, elegirSede }}>{children}</CompraContext.Provider>;
 }
 
 export const useCompra = () => useContext(CompraContext);
+
+/** La respuesta de la pregunta frecuente `n`. Las que hablan de precios dependen de la fecha. */
+export function Respuesta({ n }) {
+  const { hoy } = useCompra();
+  const { r } = PREGUNTAS[n];
+  return typeof r === "function" ? r(hoy) : r;
+}
 const nombreSede = (s) => `${s.gimnasio} · ${s.lugar}`;
 
 export function linkAsesor(sedeId) {
@@ -113,8 +133,10 @@ function Selector({ id, value, onChange, disabled, invalido, children }) {
 
 /** El bloque de compra. `n` = 1 en la portada (id="comprar"), 2 después del diploma. */
 export default function BloqueCompra({ n = 1, className }) {
-  const { zona, sede, elegirZona, elegirSede } = useCompra();
+  const { hoy, zona, sede, elegirZona, elegirSede } = useCompra();
   const [falta, setFalta] = useState(false);
+  const { enCuotas, unPago } = montos(hoy).transferencia;
+  const conTarjeta = montos(hoy).tarjeta.enCuotas;
   const uid = useId();
   const sedesZona = useMemo(() => SEDES.filter((s) => s.zona === zona), [zona]);
   const elegida = SEDES.find((s) => s.id === sede);
@@ -145,17 +167,38 @@ export default function BloqueCompra({ n = 1, className }) {
 
       <p className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14px] font-medium text-home-tinta">
         <span>
-          Precio de lista <s>{COMPRA.lista}</s>
+          Precio de lista <s>{pesos(COMPRA.lista)}</s>
         </span>
         <span className="rounded-full bg-[#F76707] px-2.5 py-1 text-[13px] font-bold leading-none text-white shadow-[0_6px_14px_-6px_rgb(247_103_7/0.8)]">{COMPRA.descuento}</span>
       </p>
       <p className="mt-2 text-[length:clamp(30px,7.6vw,40px)] font-bold leading-[1.05] tracking-[-0.03em] tabular-nums lg:text-[42px]">
-        {COMPRA.cuotas} cuotas de {COMPRA.cuota}{" "}
-        <span className="whitespace-nowrap text-[15px] font-medium tracking-normal text-home-tinta">sin interés</span>
+        {COMPRA.cuotas} cuotas de {pesos(enCuotas.valor)}
       </p>
       <p className="mt-1.5 text-[17px] font-medium text-home-tinta">
-        u <b className="font-bold text-home-fondo">{COMPRA.precio}</b> en un pago
+        u <b className="font-bold text-home-fondo">{pesos(unPago.monto)}</b> en un pago{conTarjeta.recargo && ", por transferencia"}
       </p>
+
+      {enCuotas.descuento && (
+        <div className="mt-4 grid grid-cols-[24px_minmax(0,1fr)] gap-3 rounded-xl border border-[rgb(31_179_229/0.45)] bg-[#EAF7FD] px-4 py-3.5 text-[14px] font-medium leading-[1.5]">
+          <Gift aria-hidden="true" className="mt-0.5 size-6 text-home-celeste-hondo" />
+          <p>
+            <b className="block text-[18px] leading-[1.3]">Hoy pagás {pesos(enCuotas.monto)}</b>
+            {enCuotas.descuento.porciento}% menos en tu primera cuota si te inscribís hasta el {fechaLarga(enCuotas.descuento.hasta)}. Después,{" "}
+            {COMPRA.cuotas - 1} cuotas de {pesos(enCuotas.valor)}.
+          </p>
+        </div>
+      )}
+      {conTarjeta.recargo && (
+        <details className="mt-3 text-[14px] font-medium leading-[1.5] text-home-tinta">
+          <summary className="w-fit cursor-pointer py-1 font-bold text-home-celeste-hondo underline underline-offset-[3px]">Ver valor con tarjeta</summary>
+          <p className="mt-1">
+            {conTarjeta.descuento
+              ? `Primera cuota de ${pesos(conTarjeta.monto)} y ${COMPRA.cuotas - 1} de ${pesos(conTarjeta.valor)}.`
+              : `${COMPRA.cuotas} cuotas de ${pesos(conTarjeta.valor)}.`}{" "}
+            Total {pesos(conTarjeta.total)}, incluye {conTarjeta.recargo}% de recargo.
+          </p>
+        </details>
+      )}
 
       <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-[rgb(11_34_51/0.1)] py-4 text-[14px] font-medium">
         <li>
@@ -236,6 +279,7 @@ export default function BloqueCompra({ n = 1, className }) {
         </BotonHome>
         <BotonAsesor className="w-full" />
       </div>
+      <p className="mt-3 text-center text-[13px] font-medium text-home-tinta">En el paso siguiente elegís transferencia o tarjeta.</p>
 
       <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[12px] font-medium text-home-tinta">
         {COMPRA.garantias.map((g) => (

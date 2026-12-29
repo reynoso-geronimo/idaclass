@@ -128,7 +128,8 @@ const handler = NextAuth({
             },
             // La creó una compra sin pagar y ahora ingresó su dueño: ya no se puede tomar ni cambiar sin iniciar sesión.
             // El documento que tiene de contraseña pudo ser de otra persona: deja de servir.
-            { provider: account.provider, password: null }
+            { provider: account.provider, password: null },
+            profile.email_verified === true
           );
 
           return true
