@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { MEDIOS, fechaLarga } from "@/lib/preventa";
 import { cn } from "@/lib/utils";
 import { iniciarCompra } from "./actions";
-import { guardarComprador, guardarTransferencia, leerComprador } from "./comprador";
+import { guardarComprador, guardarTransferencia, leerComprador, olvidarComprador } from "./comprador";
 import { esquemaCompra, esquemaInvitado } from "./esquema";
 import { tarjeta } from "./marco";
 
@@ -173,7 +173,8 @@ export default function Formulario({ curso, pagos, usuario, titulo, presencial, 
       }
       if (transferencia) {
         guardarTransferencia(transferencia);
-        router.push("/transferencia");
+        olvidarComprador(); // la inscripción ya quedó anotada
+        router.push(`/transferencia?inscripcion=${transferencia.inscripcion}`);
         return;
       }
       toast.error(error, AVISO);

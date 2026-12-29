@@ -210,7 +210,7 @@ export const CERTIFICADOS = [
 
 // El equipo docente es el mismo del home: DOCENTES y AREAS_DOCENTES de app/(home)/_components/datos.jsx.
 
-// Las dos respuestas que hablan de precios, según la fecha.
+// Las dos respuestas que hablan de precios, según la fecha: las escribe Respuesta (compra.jsx), con la del navegador.
 function beneficios(hoy) {
   const { descuento, monto } = montos(hoy).transferencia.enCuotas;
   const primera = descuento
@@ -232,8 +232,8 @@ function mediosDePago(hoy) {
     .join(" ");
 }
 
-// Preguntas frecuentes (doc del 17/12). r puede ser un texto o JSX.
-export const preguntas = hoy => [
+// Preguntas frecuentes (doc del 17/12). r puede ser un texto, JSX o una función que recibe la fecha.
+export const PREGUNTAS = [
   {
     p: "¿El curso es 100% presencial?",
     r: "El curso es híbrido: vas a tener 2 hs de práctica por semana en tu gimnasio sede, con alumnos reales y un docente a cargo. La teoría la ves a tu ritmo en el campus virtual.",
@@ -257,10 +257,10 @@ export const preguntas = hoy => [
   { p: "¿Qué aval tiene el curso y la certificación?", r: "Certificación IdaClass con autenticación QR." },
   {
     p: "¿Hay beneficios si me anoto ahora?",
-    r: beneficios(hoy),
+    r: beneficios,
   },
   {
     p: "¿Cuáles son los medios de pago?",
-    r: mediosDePago(hoy),
+    r: mediosDePago,
   },
 ];

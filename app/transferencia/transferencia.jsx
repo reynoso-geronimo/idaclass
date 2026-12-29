@@ -33,11 +33,11 @@ const copiar = async (rotulo, valor) => {
 
 /**
  * A dónde lleva el checkout a quien eligió transferencia: los datos del banco y el WhatsApp para mandar el comprobante.
- * Cuánto transferir y el número de inscripción (el ID en CAMPAÑA, en el backoffice) los dejó el checkout en esta pestaña.
+ * `inscripcion` es el ID en CAMPAÑA, en el backoffice. Cuánto transferir por ella lo dejó el checkout en esta pestaña.
  * Quien entra sin eso, por ejemplo desde un link guardado, ve los datos del banco sin el monto.
  */
-export default function Transferencia() {
-  const pedido = JSON.parse(useSyncExternalStore(sinCambios, leerTransferencia, () => null));
+export default function Transferencia({ inscripcion }) {
+  const pedido = JSON.parse(useSyncExternalStore(sinCambios, () => leerTransferencia(inscripcion), () => null));
   const cuotasDespues = (pedido?.cuotas ?? 1) - 1;
 
   // Sin el nombre: el link lo pueden registrar las herramientas de medición, y con el número alcanza para encontrarlo.

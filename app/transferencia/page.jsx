@@ -5,6 +5,7 @@ export const metadata = {
   robots: { index: false },
 };
 
-export default function Page() {
-  return <Transferencia />;
+export default async function Page({ searchParams }) {
+  const { inscripcion } = await searchParams;
+  return <Transferencia inscripcion={inscripcion} />;
 }

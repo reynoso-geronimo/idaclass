@@ -30,9 +30,8 @@ export const metadata = {
 };
 
 export default function PersonalTrainer() {
-  const hoy = hoyArgentina();
   return (
-    <CompraProvider hoy={hoy}>
+    <CompraProvider hoy={hoyArgentina()}>
       <main className={`${montserrat.className} flex flex-col bg-home-luz text-home-tinta antialiased [font-synthesis:none]`}>
         <Portada />
         <Aprender />
@@ -43,7 +42,7 @@ export default function PersonalTrainer() {
         <Inscripcion />
         <Testimonios />
         <EquipoDocente />
-        <Dudas hoy={hoy} />
+        <Dudas />
         <Cierre />
       </main>
       <BarraFija />

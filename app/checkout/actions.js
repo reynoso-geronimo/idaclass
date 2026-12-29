@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 import { armarCompra, cuentaDelInvitado, usuarioDeLaSesion } from "@/lib/compra";
 import { createNavePaymentRequest } from "@/lib/nave";
 import Contacto from "@/models/Contacto";
+import Venta from "@/models/Venta";
 import { esquemaCompra, esquemaInvitado } from "./esquema";
 
 const pesos = monto => `$ ${monto.toLocaleString("es-AR")}`;
@@ -49,20 +50,35 @@ export async function iniciarCompra(curso, formData, visto) {
     const parte = pago.cuotas ? `cuota 1 de ${pago.cuotas}` : "curso completo";
     // La cuenta guarda los datos de una sola compra, y otra con ese email los puede cambiar antes de que se confirme este
     // pago. Por eso quién hizo cada una queda también como contacto (CAMPAÑA, en el backoffice), sin repetir una fila
-    // igual, y el pago lleva su número: en VENTAS, el external_payment_id "contacto-123-…" es el ID 123 de CAMPAÑA.
+    // igual, y el pago lleva su número: en VENTAS, el external_payment_id "contacto-123-…" es el ID 123 de CAMPAÑA (en una
+    // transferencia, "contacto-123").
     const quien = {
       nombre: datos.nombre,
       apellido: datos.apellido,
       email: usuario?.email ?? datos.email,
       telefono: datos.telefono,
-      // Una transferencia no pasa por Nave ni llega a VENTAS: administración la ve acá y la confirma con el comprobante.
       curso: transfiere ? `${producto} - TRANSFERENCIA de ${pesos(pago.monto)} (${parte})` : producto,
     };
     const contacto = (await Contacto.findOne({ where: quien })) ?? (await Contacto.create(quien));
     const comprador = await (usuario ? usuario.update(perfil) : cuentaDelInvitado(datos.email, perfil));
+    const modalidad = pago.descuento
+      ? `${pago.modalidad} (${pago.descuento.porciento} % menos en la primera cuota)`
+      : pago.modalidad;
 
     if (transfiere) {
       const { monto, cuotas, valor, meses } = pago;
+      // La venta queda anotada antes de cobrarse, como pendiente: administración la confirma con el comprobante. Quien
+      // vuelve a mandar la misma inscripción no la duplica.
+      const external_payment_id = `contacto-${contacto.id}`;
+      if (!(await Venta.findOne({ where: { external_payment_id } }))) {
+        await Venta.create({
+          external_payment_id,
+          descripcion: producto,
+          monto,
+          pago_modalidad: `Transferencia pendiente - ${modalidad}`,
+          user_id: comprador.id,
+        });
+      }
       return {
         transferencia: { inscripcion: contacto.id, curso: compra.nombre, sede: compra.lugar, monto, cuotas, valor, meses },
       };
@@ -76,9 +92,7 @@ export async function iniciarCompra(curso, formData, visto) {
       // El nombre y la descripción del producto viajan en la notificación y nos
       // permiten reconstruir la venta en el webhook (descripción => pago_modalidad).
       productName: producto,
-      productDescription: pago.descuento
-        ? `${pago.modalidad} (${pago.descuento.porciento} % menos en la primera cuota)`
-        : pago.modalidad,
+      productDescription: modalidad,
       buyer: {
         user_id: String(comprador.id),
         name: nombre,

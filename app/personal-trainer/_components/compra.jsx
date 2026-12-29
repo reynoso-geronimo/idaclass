@@ -5,7 +5,7 @@ import { ChevronDown, Clock, Gift, MapPin } from "lucide-react";
 import { fechaLarga, hoyArgentina } from "@/lib/preventa";
 import { cn } from "@/lib/utils";
 import { BotonHome, IconoWhatsApp } from "@/app/(home)/_components/ui";
-import { COMPRA, MENSAJES, SEDES, WHATSAPP, ZONAS, linkInscripcion, montos, pesos } from "./datos";
+import { COMPRA, MENSAJES, PREGUNTAS, SEDES, WHATSAPP, ZONAS, linkInscripcion, montos, pesos } from "./datos";
 
 /**
  * El bloque de compra (va dos veces: portada y después del diploma) y su estado compartido:
@@ -56,6 +56,13 @@ export function CompraProvider({ hoy: armada, children }) {
 }
 
 export const useCompra = () => useContext(CompraContext);
+
+/** La respuesta de la pregunta frecuente `n`. Las que hablan de precios dependen de la fecha. */
+export function Respuesta({ n }) {
+  const { hoy } = useCompra();
+  const { r } = PREGUNTAS[n];
+  return typeof r === "function" ? r(hoy) : r;
+}
 const nombreSede = (s) => `${s.gimnasio} · ${s.lugar}`;
 
 export function linkAsesor(sedeId) {
